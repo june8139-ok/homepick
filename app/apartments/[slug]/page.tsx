@@ -417,7 +417,8 @@ export async function generateMetadata({
   const description =
     getSeoDescription(apartment);
 
-  const image = ogImageUrl(SITE_URL, "apartment", apartment.slug, apartment.updatedAt);
+  const heroImage = getHeroImage(apartment);
+  const image = heroImage || ogImageUrl(SITE_URL, "apartment", apartment.slug, apartment.updatedAt);
 
   const completed =
     isCompletedListing(apartment);
@@ -463,7 +464,9 @@ export async function generateMetadata({
       title,
       description,
 
-      images: [{ url: image, ...OG_SIZE, type: OG_CONTENT_TYPE, alt: `${apartment.name} 공유 카드` }],
+      images: heroImage
+        ? [{ url: image, alt: `${apartment.name} 대표 이미지` }]
+        : [{ url: image, ...OG_SIZE, type: OG_CONTENT_TYPE, alt: `${apartment.name} 공유 카드` }],
     },
 
     twitter: {
