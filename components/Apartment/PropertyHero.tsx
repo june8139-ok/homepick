@@ -132,18 +132,33 @@ export default function PropertyHero({
             ))}
         </dl>
         {updateLink && <div className="lg:hidden">{updateLink}</div>}
-        <details className="mt-3">
-          <summary className="w-fit cursor-pointer rounded px-2 py-2 text-sm font-bold text-emerald-950">
+        <div className="property-quick-links items-center">
+          <button type="button" popoverTarget="property-compare-picker" className="cursor-pointer">
             비교하기 +
-          </summary>
-          <div className="mt-2">
-            <Suspense fallback={<p className="px-2 py-3 text-sm">비교할 단지를 불러오는 중이에요.</p>}>
-              <ApartmentCompareOptions base={a} />
-            </Suspense>
-          </div>
-        </details>
-        <div className="property-quick-links">
+          </button>
           <Link href="/favorites">관심단지 보기 ♡</Link>
+        </div>
+        <div
+          id="property-compare-picker"
+          popover="auto"
+          role="dialog"
+          aria-labelledby="property-compare-title"
+          className="fixed inset-x-0 top-[min(12dvh,7rem)] bottom-auto mx-auto my-0 max-h-[75dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-zinc-200 bg-white p-4 shadow-xl backdrop:bg-black/20 sm:p-5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 id="property-compare-title" className="text-lg font-extrabold">비교할 단지 선택</h2>
+            <button
+              type="button"
+              popoverTarget="property-compare-picker"
+              popoverTargetAction="hide"
+              className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold hover:bg-zinc-100"
+            >
+              닫기
+            </button>
+          </div>
+          <Suspense fallback={<p className="px-2 py-3 text-sm">비교할 단지를 불러오는 중이에요.</p>}>
+            <ApartmentCompareOptions base={a} />
+          </Suspense>
         </div>
         <ApartmentDataTrust apartment={a} />
         {first && canAcceptApartmentInquiry(a) && (

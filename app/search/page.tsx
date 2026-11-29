@@ -42,13 +42,21 @@ export async function generateMetadata({
     ? await searchParams
     : {};
 
-  const hasSearchParams =
-    Object.keys(params).length > 0;
+  const hasSearchParams = Object.keys(params).length > 0;
+  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
+  const query = [...(rawQuery ?? "").replace(/\s+/g, " ").trim()].slice(0, 60).join("");
+  const isRecent = params.recent === "1";
+  const title = query
+    ? `${query} 분양 단지 지도검색`
+    : isRecent ? "최근 등록 분양 단지 지도검색" : "전국 분양 아파트 지도검색";
+  const contextualDescription = query
+    ? `집눈에서 ‘${query}’ 검색 결과를 지도와 목록으로 확인하고 단지별 분양 정보를 비교하세요.`
+    : isRecent ? "집눈에 최근 등록된 분양 단지를 지도와 목록에서 확인하세요." : undefined;
 
   return {
-    title: "전국 분양 아파트 지도검색",
+    title,
 
-    description:
+    description: contextualDescription ??
       "집눈에서 전국 분양 아파트와 청약 단지, 선착순 분양 정보를 지도와 목록으로 검색하고 비교하세요.",
 
     alternates: {
@@ -85,9 +93,9 @@ export async function generateMetadata({
       url: `${SITE_URL}/search`,
       siteName: "집눈",
 
-      title: "전국 분양 아파트 지도검색 | 집눈",
+      title: `${title} | 집눈`,
 
-      description:
+      description: contextualDescription ??
         "전국 청약·선착순 분양 단지를 지도에서 찾고 분양가와 계약조건을 비교하세요.",
 
       images: [
@@ -103,9 +111,9 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
 
-      title: "전국 분양 아파트 지도검색 | 집눈",
+      title: `${title} | 집눈`,
 
-      description:
+      description: contextualDescription ??
         "전국 청약·선착순 분양 단지를 지도에서 검색하고 비교하세요.",
 
       images: [`${SITE_URL}${HOME_OG_IMAGE}`],
