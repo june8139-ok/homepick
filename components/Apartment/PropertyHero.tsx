@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import ApartmentCompareOptions from "./ApartmentCompareOptions";
 import { conditionHistoryId, getApartmentConditionHistory } from "../../lib/apartmentConditionHistory";
 import { canAcceptApartmentInquiry } from "../../lib/apartmentInquiryPolicy";
 import Image from "next/image";
@@ -130,10 +132,17 @@ export default function PropertyHero({
             ))}
         </dl>
         {updateLink && <div className="lg:hidden">{updateLink}</div>}
-        <div className="property-quick-links">
-          <Link href={`/compare?left=${encodeURIComponent(a.slug)}`}>
+        <details className="mt-3">
+          <summary className="w-fit cursor-pointer rounded px-2 py-2 text-sm font-bold text-emerald-950">
             비교하기 +
-          </Link>
+          </summary>
+          <div className="mt-2">
+            <Suspense fallback={<p className="px-2 py-3 text-sm">비교할 단지를 불러오는 중이에요.</p>}>
+              <ApartmentCompareOptions base={a} />
+            </Suspense>
+          </div>
+        </details>
+        <div className="property-quick-links">
           <Link href="/favorites">관심단지 보기 ♡</Link>
         </div>
         <ApartmentDataTrust apartment={a} />

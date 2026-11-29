@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import CompareClient from "./CompareClient";
+import ApartmentCompareOptions from "../../components/Apartment/ApartmentCompareOptions";
 import { normalizeApartment } from "../../lib/normalizeApartment";
 import { supabase } from "../../lib/supabase";
 
@@ -107,10 +108,21 @@ async function CompareResults({ searchParams }: { searchParams: Promise<CompareP
   if (error) throw new Error("비교할 단지를 조회하지 못했습니다.", { cause: error });
 
   const bySlug = new Map((data ?? []).map((row) => [row.slug, normalizeApartment(row)]));
-  return <CompareClient apartments={slugs.flatMap((slug) => {
+  const apartments = slugs.flatMap((slug) => {
     const apartment = bySlug.get(slug);
     return apartment ? [apartment] : [];
-  })} />;
+  });
+  const [base] = apartments;
+  if (apartments.length !== 1) return <CompareClient apartments={apartments} />;
+
+  return (
+    <main className="listing-design min-h-screen bg-zinc-50 px-4 py-10 text-zinc-900">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="mb-4 text-2xl font-extrabold">비교할 단지를 선택해주세요</h1>
+        <ApartmentCompareOptions base={base} />
+      </div>
+    </main>
+  );
 }
 
 export default function ComparePage({ searchParams }: { searchParams: Promise<CompareParams> }) {
