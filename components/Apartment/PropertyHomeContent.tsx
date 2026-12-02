@@ -28,9 +28,9 @@ function locationPreview(value: string) {
   }
   return selected.join(" · ") || "상세 메뉴에서 등록된 내용을 확인하세요.";
 }
-function PreviewImage({ src, label, href }: { src: string; label: string; href: string }) {
+function PreviewImage({ src, label, href, framed = true }: { src: string; label: string; href: string; framed?: boolean }) {
   return (
-    <Link href={href} className="relative mt-4 block aspect-[16/9] max-h-80 overflow-hidden rounded-xl border border-emerald-100 bg-zinc-50 focus-visible:outline-2 focus-visible:outline-emerald-700">
+    <Link href={href} className={`relative mt-4 block aspect-[16/9] max-h-80 overflow-hidden rounded-xl bg-zinc-50 focus-visible:outline-2 focus-visible:outline-emerald-700 ${framed ? "border border-emerald-100" : ""}`}>
       <Image src={src} alt={label} fill sizes="(max-width: 640px) 90vw, 850px" className="object-contain" />
     </Link>
   );
@@ -82,14 +82,16 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
         <section className={styles.panel}>
           <p className={styles.eyebrow}>집눈 · 단지 기본정보</p>
           <h2 className={styles.heading}>{a.name} 사업개요</h2>
-          {overviewImage && (
-            <PreviewImage src={overviewImage} label={`${a.name} 사업개요 자료`} href={detailHref(a.slug, "overview")} />
-          )}
-          {overview.length > 0 && <dl className={styles.facts}>
-            {overview.map(([label, value]) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>}
+          <div className={overviewImage && overview.length ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-6" : undefined}>
+            {overviewImage && (
+              <PreviewImage src={overviewImage} label={`${a.name} 사업개요 자료`} href={detailHref(a.slug, "overview")} />
+            )}
+            {overview.length > 0 && <dl className={styles.facts}>
+              {overview.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>}
+          </div>
           <Link className={styles.more} href={detailHref(a.slug, "overview")}>
             사업개요 자세히 보기 <span aria-hidden="true">→</span>
           </Link>
@@ -105,6 +107,7 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
                   {plan.name.trim() || "평면도"}
                 </h3>
                 <PreviewImage
+                  framed={false}
                   src={plan.url}
                   label={`${a.name} ${plan.name} 평면도`}
                   href={detailHref(a.slug, "plans")}

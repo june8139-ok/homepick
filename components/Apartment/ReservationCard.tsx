@@ -350,18 +350,8 @@ export default function ReservationCard({
         <p className={`mt-2 max-w-3xl break-keep text-xs leading-5 sm:text-sm sm:leading-6 ${isSubscription ? "text-white/75" : "text-zinc-600"}`}>
           {isSubscription
             ? `${apartmentName}의 청약 일정과 주요 정보를 안내받아보세요.`
-            : `${apartmentName}의 방문 희망일을 남겨주세요. 담당자가 확인 후 일정을 안내드립니다.`}
+            : `${apartmentName}의 방문 희망일을 남기면 해당 단지 상담 담당자가 일정을 안내해 드려요.`}
         </p>
-        {!isSubscription && (
-          <div className="mt-3 text-sm leading-6 text-zinc-600">
-            <p className="font-semibold text-zinc-900">집눈을 통해 방문 일정을 요청해요</p>
-            <p>이름·연락처·방문 희망일을 입력하면 해당 단지 상담 담당자가 일정을 안내해 드려요.</p>
-            <a href="/privacy" target="_blank" rel="noopener noreferrer"
-              className="font-semibold text-emerald-800 underline underline-offset-2">
-              개인정보 처리방침 보기 (새 탭)
-            </a>
-          </div>
-        )}
         {showVisitBenefit && (
           <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
             <p className="inline-flex rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">집눈 방문예약 고객 혜택</p>
@@ -578,36 +568,43 @@ export default function ReservationCard({
 
 
           <div className="space-y-2">
-            <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-transparent bg-zinc-50 p-3 transition hover:border-emerald-200 hover:bg-emerald-50/40 sm:gap-3 sm:rounded-2xl sm:p-4">
-              <input
-                type="checkbox"
-                required
-                checked={
-                  form.privacyAgreed
-                }
-                onChange={(event) =>
-                  updateForm(
-                    "privacyAgreed",
-                    event.target.checked
-                  )
-                }
-                className="
-                  mt-0.5 h-4 w-4
-                  shrink-0 cursor-pointer
-                  accent-emerald-600
-                  sm:mt-1
-                "
-              />
-
-              <span className="text-xs leading-5 text-zinc-600 sm:text-sm sm:leading-6">
-                개인정보 수집·이용에
-                동의합니다.
-
-                <strong className="ml-1 text-zinc-900">
-                  (필수)
-                </strong>
-              </span>
-            </label>
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-transparent bg-zinc-50 p-3 transition hover:border-emerald-200 hover:bg-emerald-50/40 sm:gap-3 sm:rounded-2xl sm:p-4">
+              <label className="flex cursor-pointer items-start gap-2 sm:gap-3">
+                <input
+                  type="checkbox"
+                  required
+                  checked={
+                    form.privacyAgreed
+                  }
+                  onChange={(event) =>
+                    updateForm(
+                      "privacyAgreed",
+                      event.target.checked
+                    )
+                  }
+                  className="
+                    mt-0.5 h-4 w-4
+                    shrink-0 cursor-pointer
+                    accent-emerald-600
+                    sm:mt-1
+                  "
+                />
+  
+                <span className="text-xs leading-5 text-zinc-600 sm:text-sm sm:leading-6">
+                  개인정보 수집·이용에
+                  동의합니다.
+  
+                  <strong className="ml-1 text-zinc-900">
+                    (필수)
+                  </strong>
+                </span>
+              </label>
+              <a href="/privacy" target="_blank" rel="noopener noreferrer"
+                className="text-xs font-semibold text-emerald-800 underline underline-offset-2"
+                aria-label="개인정보 처리방침 보기 (새 탭)">
+                처리방침 보기
+              </a>
+            </div>
 
             {!isSubscription && (
               <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-transparent bg-zinc-50 p-3 transition hover:border-emerald-200 hover:bg-emerald-50/40 sm:gap-3 sm:rounded-2xl sm:p-4">
