@@ -980,8 +980,8 @@ function mergePriceInfo(
               )
             : null,
 
-        types: unit.types.map(
-          (type) => {
+        types: [
+          ...unit.types.map((type) => {
             const oldType =
               oldTypeMap.get(
                 canonicalTypeName(
@@ -991,6 +991,7 @@ function mergePriceInfo(
 
             return {
               ...type,
+              floorPrices: oldType?.floorPrices,
 
               minPrice:
                 preserveManualMinimums
@@ -999,8 +1000,13 @@ function mergePriceInfo(
                     )
                   : null,
             };
-          }
-        ),
+          }),
+          ...(Array.isArray(oldUnit?.types) ? oldUnit.types.filter(isRecord).filter((type) => {
+            const key = canonicalTypeName(type.typeName);
+            return key && Array.isArray(type.floorPrices) && type.floorPrices.length > 0 &&
+              !unit.types.some((syncedType) => canonicalTypeName(syncedType.typeName) === key);
+          }) : []),
+        ],
       };
     }
   );

@@ -455,6 +455,15 @@ export function getRepresentativePrice(apartment: Apartment) {
 
 // Card-only policy. Keep the existing representative-price API unchanged for
 // detail pages and other consumers that are outside this change.
+export function getHousingRepresentativePrices(apartment: Apartment) {
+  return [
+    { label: "아파트 분양가", value: apartment.priceInfo?.apartmentRepresentativePrice },
+    { label: "오피스텔 분양가", value: apartment.priceInfo?.officetelRepresentativePrice },
+  ].flatMap(({ label, value }) => validPrice(value)
+    ? [{ label, value, text: formatKoreanPrice(value) }]
+    : []);
+}
+
 export function getListingCardPrice(apartment: Apartment, firstCome: boolean) {
   const legacy = getRepresentativePrice(apartment);
   if (apartment.housingSupplyType === "privateRental") {
@@ -463,6 +472,10 @@ export function getListingCardPrice(apartment: Apartment, firstCome: boolean) {
       label: "임대조건",
       text: apartment.priceDetail?.salePrice || apartment.price || legacy.text,
     };
+  }
+  const [typedPrice] = getHousingRepresentativePrices(apartment);
+  if (typedPrice) {
+    return { ...legacy, ...typedPrice, text: `${typedPrice.label} ${typedPrice.text}`, is84: false, isActualMinimum: false };
   }
   if (!firstCome) return legacy;
 

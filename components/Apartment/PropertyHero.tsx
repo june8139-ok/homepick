@@ -6,7 +6,7 @@ import Image from "next/image";
 import PropertyGallery from "./PropertyGallery";
 import Link from "next/link";
 import type { Apartment } from "../../types/apartment";
-import { getListingCardPrice, getMoveInText, isApplyHomeUnverified } from "../../lib/apartmentDisplay";
+import { getHousingRepresentativePrices, getListingCardPrice, getMoveInText, isApplyHomeUnverified } from "../../lib/apartmentDisplay";
 import { getListingStage } from "../../lib/listingStage";
 import {
   detailHref,
@@ -77,8 +77,11 @@ export default function PropertyHero({
       <span aria-hidden="true" className="shrink-0">›</span>
     </Link>
   );
+  const typedPrices = rental ? [] : getHousingRepresentativePrices(a);
   const facts = [
-    [a.housingSupplyType === "privateRental" ? "임대보증금" : "분양가", price],
+    ...(typedPrices.length
+      ? typedPrices.map(({ label, text }) => [label, text])
+      : [[rental ? "임대보증금" : "분양가", price]]),
     ["계약조건", a.condition],
     ["입주예정", getMoveInText(a)],
     ["규모", a.projectInfo?.totalHouseholds || a.projectInfo?.scale],
@@ -93,45 +96,48 @@ export default function PropertyHero({
             ...new Set([a.images.hero, ...a.images.gallery].filter(validImage)),
           ]}
         />
-        {updateLink && <div className="hidden lg:block">{updateLink}</div>}
       </div>
       <div className="property-hero-summary">
-        <p className="property-status">
-          {first
-            ? "선착순 분양"
-            : stage === "soldOut"
-              ? "분양완료 · 보관 정보"
-              : stage === "subscription"
-                ? a.status || "청약 정보"
-                : "단지 정보"}
-          {a.housingSupplyType === "privateRental" ? " · 민간임대" : ""}
-        </p>
-        <h1>{a.name}</h1>
-        <p className="property-address">{a.region}</p>
-        {a.jibnunSummary && (
-          <p className="property-intro">
-            {a.jibnunSummary.slice(0, 240)}
-            {a.jibnunSummary.length > 240 ? "…" : ""}
-          </p>
-        )}
-        <dl className="property-summary-grid">
-          {facts
-            .filter(([, v]) => v)
-            .map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>
-                  {label === "분양가" && priceParts ? (
-                    <span className={priceStyles.price}>
-                      <span className={priceStyles.area}>{priceParts[1]}</span>{" "}
-                      <span className={priceStyles.amount}>{priceParts[2]}</span>
-                    </span>
-                  ) : value}
-                </dd>
-              </div>
-            ))}
-        </dl>
-        {updateLink && <div className="lg:hidden">{updateLink}</div>}
+        <div className="property-hero-overview">
+          <div className="min-w-0">
+            <p className="property-status">
+              {first
+                ? "선착순 분양"
+                : stage === "soldOut"
+                  ? "분양완료 · 보관 정보"
+                  : stage === "subscription"
+                    ? a.status || "청약 정보"
+                    : "단지 정보"}
+              {a.housingSupplyType === "privateRental" ? " · 민간임대" : ""}
+            </p>
+            <h1>{a.name}</h1>
+            <p className="property-address">{a.region}</p>
+            {a.jibnunSummary && (
+              <p className="property-intro">
+                {a.jibnunSummary.slice(0, 240)}
+                {a.jibnunSummary.length > 240 ? "…" : ""}
+              </p>
+            )}
+          </div>
+          <dl className="property-summary-grid">
+            {facts
+              .filter(([, v]) => v)
+              .map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {label === "분양가" && priceParts ? (
+                      <span className={priceStyles.price}>
+                        <span className={priceStyles.area}>{priceParts[1]}</span>{" "}
+                        <span className={priceStyles.amount}>{priceParts[2]}</span>
+                      </span>
+                    ) : value}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+        {updateLink}
         <div className="property-quick-links items-center">
           <button type="button" popoverTarget="property-compare-picker" className="cursor-pointer">
             비교하기 +
@@ -160,10 +166,12 @@ export default function PropertyHero({
             <ApartmentCompareOptions base={a} />
           </Suspense>
         </div>
-        <ApartmentDataTrust apartment={a} />
-        {first && canAcceptApartmentInquiry(a) && (
-          <InquiryActions apartmentSlug={a.slug} apartmentName={a.name} />
-        )}
+        <div className="property-hero-footer">
+          <ApartmentDataTrust apartment={a} />
+          {first && canAcceptApartmentInquiry(a) && (
+            <InquiryActions apartmentSlug={a.slug} apartmentName={a.name} />
+          )}
+        </div>
       </div>
       {sections.length > 0 && (
         <nav className="property-page-cards" aria-label="단지 정보 바로가기">

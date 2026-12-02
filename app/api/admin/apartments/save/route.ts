@@ -100,6 +100,8 @@ function hasUsefulPriceInfo(
   }
 
   if (
+    hasPositiveNumber(value.apartmentRepresentativePrice) ||
+    hasPositiveNumber(value.officetelRepresentativePrice) ||
     hasPositiveNumber(
       value.minimumPrice
     ) ||

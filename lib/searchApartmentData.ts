@@ -44,7 +44,14 @@ export function toSearchApartment(a: Apartment, home = false): Apartment {
       floorPlans: home ? a.images.floorPlans.map(({ name }) => ({ name, url: "" })) : [],
       community: [],
     },
-    priceInfo: home ? undefined : a.priceInfo,
+    priceInfo: a.priceInfo ? {
+      ...a.priceInfo,
+      units: home ? [] : (a.priceInfo.units ?? []).map((unit) => ({
+        ...unit,
+        types: unit.types?.map(({ typeName, minPrice, maxPrice, households }) =>
+          ({ typeName, minPrice, maxPrice, households })),
+      })),
+    } : undefined,
     priceDetail: {
       salePrice: a.priceDetail.salePrice,
       pricePerPyeong: "",

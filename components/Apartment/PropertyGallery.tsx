@@ -19,9 +19,17 @@ export default function PropertyGallery({
         fill
         priority
         quality={90}
-        sizes="(max-width:768px) 100vw, 800px"
-        className="object-cover"
+        sizes="(max-width: 768px) 100vw, (min-width: 1024px) min(100vw, 1240px), 800px"
+        className="object-cover lg:object-contain"
       />
+      <a
+        href={images[active]}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute right-3 top-3 hidden rounded-lg bg-white/95 px-3 py-2 text-xs font-semibold text-zinc-900 shadow-sm lg:inline-flex"
+      >
+        원본 보기
+      </a>
       {images.length > 1 && (
         <div className="property-gallery-controls">
           <button

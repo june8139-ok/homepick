@@ -214,7 +214,7 @@ function UnitTypeDetails({
             className="
               flex flex-col gap-2 px-3 py-3
               transition hover:bg-white
-              sm:flex-row sm:items-center
+              sm:flex-row sm:flex-wrap sm:items-center
               sm:justify-between sm:gap-3
               sm:px-5 sm:py-4
             "
@@ -263,6 +263,16 @@ function UnitTypeDetails({
                 )}
               </p>
             </div>
+            {!privateRental && Boolean(type.floorPrices?.length) && (
+              <dl className="w-full divide-y divide-zinc-200 rounded-lg bg-white px-3 text-sm">
+                {type.floorPrices?.map((row, index) => validPrice(row.price) && (
+                  <div key={index} className="flex justify-between gap-3 py-2">
+                    <dt>{row.floor}</dt>
+                    <dd className="font-bold">{formatPrice(row.price)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         ))}
       </div>

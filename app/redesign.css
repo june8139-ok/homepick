@@ -481,14 +481,25 @@
 }
 @media (min-width: 1024px) {
   .property-hero {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 32px;
+    row-gap: 24px;
   }
   .property-hero-image {
-    height: 560px;
+    height: clamp(300px, 33vw, 430px);
+    background: #f2f5f3;
   }
   .property-hero-summary {
-    padding-top: 12px;
+    min-width: 0;
+    padding: 0 4px;
+  }
+  .property-hero-overview,
+  .property-hero-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .property-hero-overview .property-summary-grid {
+    margin-top: 0;
   }
   .property-page-cards {
     grid-column: 1/-1;

@@ -50,6 +50,7 @@ export type UnitPriceSource =
   | "mixed";
 
 export type UnitTypePrice = {
+  floorPrices?: { floor: string; price: number | null }[];
   typeName: string;
   minPrice?: number | null;
   maxPrice?: number | null;
@@ -66,6 +67,8 @@ export type UnitPrice = {
 };
 
 export type ApartmentPriceInfo = {
+  apartmentRepresentativePrice?: number | null;
+  officetelRepresentativePrice?: number | null;
   minimumPrice?: number | null;
   maximumPrice?: number | null;
   averagePricePerPyeong?: number | null;

@@ -184,6 +184,10 @@ function normalizePriceInfo(
               typeName:
                 type.typeName.trim(),
 
+              floorPrices: type.floorPrices
+                ?.map(({ floor, price }) => ({ floor: floor.trim(), price }))
+                .filter(({ floor, price }) => floor && isValidPrice(price)),
+
               minPrice:
                 isValidPrice(
                   type.minPrice
@@ -244,6 +248,10 @@ function normalizePriceInfo(
       : null);
 
   return {
+    apartmentRepresentativePrice: isValidPrice(priceInfo.apartmentRepresentativePrice)
+      ? priceInfo.apartmentRepresentativePrice : null,
+    officetelRepresentativePrice: isValidPrice(priceInfo.officetelRepresentativePrice)
+      ? priceInfo.officetelRepresentativePrice : null,
     minimumPrice,
 
     maximumPrice,

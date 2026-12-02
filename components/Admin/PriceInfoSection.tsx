@@ -484,6 +484,14 @@ export default function PriceInfoSection() {
           </button>
         </div>
 
+        <div className="my-4 grid gap-3 sm:grid-cols-2">
+          <NumberInput label="아파트 대표 분양가" value={priceInfo.apartmentRepresentativePrice}
+            placeholder="예: 46280" suffix="만원"
+            onChange={(value) => setPriceInfo({ ...priceInfo, apartmentRepresentativePrice: value })} />
+          <NumberInput label="오피스텔 대표 분양가" value={priceInfo.officetelRepresentativePrice}
+            placeholder="예: 28610" suffix="만원"
+            onChange={(value) => setPriceInfo({ ...priceInfo, officetelRepresentativePrice: value })} />
+        </div>
         {priceInfo.units.length ===
         0 ? (
           <div className="mt-5 rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 px-5 py-10 text-center">
@@ -906,6 +914,30 @@ function UnitEditor({
                         className="h-12 cursor-pointer rounded-xl border border-rose-200 bg-white px-4 text-xs font-bold text-rose-600 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
                       >
                         삭제
+                      </button>
+                    </div>
+                    <div className="mt-3 space-y-2">
+                      {(type.floorPrices ?? []).map((row, index, rows) => (
+                        <div key={index} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+                          <TextInput label="층 또는 층 구간" value={row.floor} placeholder="예: 3~5층"
+                            onChange={(floor) => onUpdateType(typeIndex, {
+                              floorPrices: rows.map((item, i) => i === index ? { ...item, floor } : item),
+                            })} />
+                          <NumberInput label="공급금액" value={row.price} placeholder="예: 51000" suffix="만원"
+                            onChange={(price) => onUpdateType(typeIndex, {
+                              floorPrices: rows.map((item, i) => i === index ? { ...item, price } : item),
+                            })} />
+                          <button type="button" className="h-12 px-2 text-sm text-rose-700"
+                            onClick={() => onUpdateType(typeIndex, { floorPrices: rows.filter((_, i) => i !== index) })}>
+                            삭제
+                          </button>
+                        </div>
+                      ))}
+                      <button type="button" className="text-sm font-bold text-emerald-700"
+                        onClick={() => onUpdateType(typeIndex, {
+                          floorPrices: [...(type.floorPrices ?? []), { floor: "", price: null }],
+                        })}>
+                        층별 분양가 추가
                       </button>
                     </div>
                   </div>

@@ -266,7 +266,7 @@ function getSeoDescription(apartment: Apartment) {
       const condition = cleanText(apartment.condition);
       const conditionText = condition.length <= 55 && /계약금|중도금|잔금/u.test(condition) ? condition : "";
       const details = sections.includes("plans") ? "타입별 평면도와 계약조건을 확인하세요." : "분양가와 계약조건을 확인하세요.";
-      return [`${name} 분양가 ${price}.`, conditionText && `${conditionText.replace(/[.!?。]+$/u, "")}.`, details].filter(Boolean).join(" ");
+      return [`${name} ${/^(아파트|오피스텔) 분양가/.test(price) ? price : `분양가 ${price}`}.`, conditionText && `${conditionText.replace(/[.!?。]+$/u, "")}.`, details].filter(Boolean).join(" ");
     }
   }
   const topics = [
