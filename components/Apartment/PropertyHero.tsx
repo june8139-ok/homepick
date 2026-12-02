@@ -175,6 +175,9 @@ export default function PropertyHero({
       </div>
       {sections.length > 0 && (
         <nav className="property-page-cards" aria-label="단지 정보 바로가기">
+          <h2 className="col-span-full mb-1 mt-4 hidden border-t border-zinc-200 pt-5 text-lg font-bold lg:block">
+            단지 정보 더 보기
+          </h2>
           {sections.map((key) => (
             <Link key={key} href={detailHref(a.slug, key)}>
               {key === "pricing" ? (
