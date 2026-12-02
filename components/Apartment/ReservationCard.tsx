@@ -1,5 +1,6 @@
 "use client";
 
+import { JIBNUN_PHONE, JIBNUN_PHONE_HREF } from "../../lib/jibnunContact";
 import { ChatConsultLinks, trackInquiryEvent } from "./InquiryActions";
 import { isAllowedVisitDate, todayIsoDate, VISIT_SUCCESS_MESSAGE } from "../../lib/inquiryDate";
 
@@ -352,6 +353,14 @@ export default function ReservationCard({
             ? `${apartmentName}의 청약 일정과 주요 정보를 안내받아보세요.`
             : `${apartmentName}의 방문 희망일을 남기면 해당 단지 상담 담당자가 일정을 안내해 드려요.`}
         </p>
+        {!isSubscription && (
+          <a
+            href={JIBNUN_PHONE_HREF}
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 md:hidden"
+          >
+            전화 문의 · {JIBNUN_PHONE}
+          </a>
+        )}
         {showVisitBenefit && (
           <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
             <p className="inline-flex rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">집눈 방문예약 고객 혜택</p>

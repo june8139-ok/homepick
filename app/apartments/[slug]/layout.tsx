@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getApartment } from "../../../lib/getApartment";
 import { getDetailSections } from "../../../lib/apartmentPages";
+import { canAcceptApartmentInquiry } from "../../../lib/apartmentInquiryPolicy";
 import { isCompletedListing } from "../../../lib/listingStage";
 import PropertyNav from "../../../components/Apartment/PropertyNav";
 export default async function PropertyLayout({
@@ -21,6 +22,7 @@ export default async function PropertyLayout({
           name={a.name}
           region={a.cityName || a.region}
           sections={getDetailSections(a)}
+          showPhone={canAcceptApartmentInquiry(a)}
         />
       )}
       <div className="property-content">{children}</div>

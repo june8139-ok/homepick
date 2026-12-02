@@ -559,6 +559,9 @@
   color: var(--j-forest);
   font-size: 20px;
 }
+.property-nav-title button[aria-pressed="true"] {
+  color: #be123c;
+}
 .property-nav-title button svg {
   height: 16px;
   width: 16px;

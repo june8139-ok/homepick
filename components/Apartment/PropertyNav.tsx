@@ -6,17 +6,20 @@ import {
   sectionLabels,
   type DetailSection,
 } from "../../lib/apartmentPages";
+import { JIBNUN_PHONE, JIBNUN_PHONE_HREF } from "../../lib/jibnunContact";
 import FavoriteButton from "./FavoriteButton";
 export default function PropertyNav({
   slug,
   name,
   region,
   sections,
+  showPhone,
 }: {
   slug: string;
   name: string;
   region: string;
   sections: DetailSection[];
+  showPhone: boolean;
 }) {
   const pathname = usePathname();
   const home = detailHref(slug);
@@ -32,7 +35,17 @@ export default function PropertyNav({
             </Link>
           </p>
         </div>
-        <FavoriteButton slug={slug} apartmentName={name} />
+        <div className="flex shrink-0 items-center gap-3">
+          {showPhone && (
+            <a
+              href={JIBNUN_PHONE_HREF}
+              className="hidden min-h-11 items-center rounded-xl border border-white/30 px-3 text-sm font-semibold text-white hover:bg-white/10 md:inline-flex"
+            >
+              집눈 대표번호 {JIBNUN_PHONE}
+            </a>
+          )}
+          <FavoriteButton slug={slug} apartmentName={name} />
+        </div>
       </div>
       <nav aria-label="단지 상세 메뉴">
         <Link
