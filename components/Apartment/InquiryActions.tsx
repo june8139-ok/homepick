@@ -36,7 +36,6 @@ export function ChatConsultLinks({ apartmentSlug, apartmentName, placement, kaka
 }
 
 function ChatPicker({ apartmentSlug, apartmentName, placement }: { apartmentSlug: string; apartmentName: string; placement: string }) {
-  const isMobile = placement === "mobile";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [kakaoOpen, setKakaoOpen] = useState(false);
@@ -56,12 +55,9 @@ function ChatPicker({ apartmentSlug, apartmentName, placement }: { apartmentSlug
     <button type="button" aria-haspopup="dialog" onClick={() => {
       trackInquiryEvent("chat_picker_open", apartmentSlug, placement);
       setOpen(true);
-    }} className={`flex min-h-12 items-center justify-center rounded-xl border py-3 text-center text-sm font-extrabold text-zinc-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${isMobile
-      ? "border-[#FEE500] bg-[#FEE500] px-1 hover:border-[#FADA0A] hover:bg-[#FADA0A]"
-      : "border-[#FEE500] bg-[#FEE500] px-3 hover:border-[#FADA0A] hover:bg-[#FADA0A]"
-    }`}>
-      {!isMobile && <svg viewBox="0 0 24 24" className="mr-2 h-5 w-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.7 6.7l-1 3.4 4-2.4 2.3.2c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z" /></svg>}
-      {isMobile ? "채팅" : "채팅상담"}
+    }} className="flex min-h-12 items-center justify-center rounded-xl border border-[#FEE500] bg-[#FEE500] px-3 py-3 text-center text-sm font-extrabold text-zinc-800 transition hover:border-[#FADA0A] hover:bg-[#FADA0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
+      <svg viewBox="0 0 24 24" className="mr-2 h-5 w-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.7 6.7l-1 3.4 4-2.4 2.3.2c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z" /></svg>
+      채팅상담
     </button>
     <dialog ref={dialogRef} aria-label="채팅 상담 선택" onClose={() => setOpen(false)}
       onKeyDown={(event) => {
@@ -120,7 +116,7 @@ export default function InquiryActions({ apartmentSlug, apartmentName, placement
 
   const isMobile = placement === "mobile";
   if (isMobile && editing) return null;
-  const buttons = <div className={isMobile ? "grid grid-cols-[4fr_3fr_3fr] gap-2" : "grid grid-cols-2 gap-2.5"}>
+  const buttons = <div className={isMobile ? "grid grid-cols-[3fr_2fr] gap-2" : "grid grid-cols-2 gap-2.5"}>
     <a href="#inquiry" onClick={(event) => {
       trackInquiryEvent("inquiry_click", apartmentSlug, placement);
       const target = document.getElementById("inquiry");
@@ -132,16 +128,17 @@ export default function InquiryActions({ apartmentSlug, apartmentName, placement
     }} className="flex min-h-12 items-center justify-center rounded-xl bg-[#0F766E] px-3 py-3 text-center text-sm font-extrabold text-white shadow-sm transition hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
       {isMobile ? inquiryLabel : (inquiryLabel === "상담신청" ? "잔여세대·최신조건 상담받기" : inquiryLabel)}
     </a>
-    {isMobile && (
+    {isMobile ? (
       <a
         href={JIBNUN_PHONE_HREF}
         aria-label={`전화 문의 ${JIBNUN_PHONE}`}
-        className="flex min-h-12 items-center justify-center rounded-xl border border-[#B9DCD3] bg-[#E9F5F1] px-1 py-3 text-sm font-extrabold text-[#115E59] transition hover:bg-[#DDF0E9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-[#0F766E] bg-white px-1 py-3 text-sm font-extrabold text-[#115E59] transition hover:bg-[#E9F5F1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
       >
-        전화
+        전화문의
       </a>
+    ) : (
+      <ChatPicker apartmentSlug={apartmentSlug} apartmentName={apartmentName} placement={placement} />
     )}
-    <ChatPicker apartmentSlug={apartmentSlug} apartmentName={apartmentName} placement={placement} />
   </div>;
 
   if (isMobile) return <nav aria-label="모바일 상담 바로가기" className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white p-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] md:hidden" style={{ paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}>
