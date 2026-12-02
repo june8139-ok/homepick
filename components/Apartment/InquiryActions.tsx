@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { JIBNUN_PHONE, JIBNUN_PHONE_HREF } from "../../lib/jibnunContact";
 import KakaoConsultDialog from "./KakaoConsultDialog";
 import { trackInquiryEvent } from "./inquiryAnalytics";
 
@@ -35,6 +36,7 @@ export function ChatConsultLinks({ apartmentSlug, apartmentName, placement, kaka
 }
 
 function ChatPicker({ apartmentSlug, apartmentName, placement }: { apartmentSlug: string; apartmentName: string; placement: string }) {
+  const isMobile = placement === "mobile";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [kakaoOpen, setKakaoOpen] = useState(false);
@@ -54,9 +56,12 @@ function ChatPicker({ apartmentSlug, apartmentName, placement }: { apartmentSlug
     <button type="button" aria-haspopup="dialog" onClick={() => {
       trackInquiryEvent("chat_picker_open", apartmentSlug, placement);
       setOpen(true);
-    }} className="flex min-h-12 items-center justify-center rounded-xl border border-[#FEE500] bg-[#FEE500] px-3 py-3 text-center text-sm font-extrabold text-zinc-800 transition hover:border-[#FADA0A] hover:bg-[#FADA0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
-      <svg viewBox="0 0 24 24" className="mr-2 h-5 w-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.7 6.7l-1 3.4 4-2.4 2.3.2c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z" /></svg>
-      채팅상담
+    }} className={`flex min-h-12 items-center justify-center rounded-xl border py-3 text-center text-sm font-extrabold text-zinc-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${isMobile
+      ? "border-zinc-300 bg-white px-1 hover:bg-zinc-50"
+      : "border-[#FEE500] bg-[#FEE500] px-3 hover:border-[#FADA0A] hover:bg-[#FADA0A]"
+    }`}>
+      {!isMobile && <svg viewBox="0 0 24 24" className="mr-2 h-5 w-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.7 6.7l-1 3.4 4-2.4 2.3.2c5.5 0 10-3.5 10-7.9S17.5 3 12 3Z" /></svg>}
+      {isMobile ? "채팅" : "채팅상담"}
     </button>
     <dialog ref={dialogRef} aria-label="채팅 상담 선택" onClose={() => setOpen(false)}
       onKeyDown={(event) => {
@@ -115,7 +120,7 @@ export default function InquiryActions({ apartmentSlug, apartmentName, placement
 
   const isMobile = placement === "mobile";
   if (isMobile && editing) return null;
-  const buttons = <div className="grid grid-cols-2 gap-2.5">
+  const buttons = <div className={isMobile ? "grid grid-cols-[4fr_3fr_3fr] gap-2" : "grid grid-cols-2 gap-2.5"}>
     <a href="#inquiry" onClick={(event) => {
       trackInquiryEvent("inquiry_click", apartmentSlug, placement);
       const target = document.getElementById("inquiry");
@@ -127,6 +132,15 @@ export default function InquiryActions({ apartmentSlug, apartmentName, placement
     }} className="flex min-h-12 items-center justify-center rounded-xl bg-[#0F766E] px-3 py-3 text-center text-sm font-extrabold text-white shadow-sm transition hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
       {isMobile ? inquiryLabel : (inquiryLabel === "상담신청" ? "잔여세대·최신조건 상담받기" : inquiryLabel)}
     </a>
+    {isMobile && (
+      <a
+        href={JIBNUN_PHONE_HREF}
+        aria-label={`전화 문의 ${JIBNUN_PHONE}`}
+        className="flex min-h-12 items-center justify-center rounded-xl border border-zinc-300 bg-white px-1 py-3 text-sm font-extrabold text-zinc-800 transition hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+      >
+        전화
+      </a>
+    )}
     <ChatPicker apartmentSlug={apartmentSlug} apartmentName={apartmentName} placement={placement} />
   </div>;
 
