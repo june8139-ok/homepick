@@ -1,3 +1,4 @@
+import NearbySchools from "./NearbySchools";
 import { conditionHistoryId, getApartmentConditionHistory } from "../../lib/apartmentConditionHistory";
 import Image from "next/image";
 import type { Apartment } from "../../types/apartment";
@@ -198,6 +199,7 @@ export default function PropertySectionContent({
             label={`${a.name} 입지·주변 환경`}
           />
           <LocationCards rows={locationRows(a)} />
+          <NearbySchools lat={a.latitude} lng={a.longitude} />
         </>
       )}
 
