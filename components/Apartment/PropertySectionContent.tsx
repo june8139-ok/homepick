@@ -53,9 +53,9 @@ export function SectionPictures({
 
 function Facts({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="property-facts">
+    <dl className="property-facts grid gap-x-8 md:grid-cols-2">
       {rows.map(([k, v]) => (
-        <div key={k}>
+        <div key={k} className={k === "사업지 위치" ? "md:col-span-2" : undefined}>
           <dt>{k}</dt>
           <dd>{v}</dd>
         </div>

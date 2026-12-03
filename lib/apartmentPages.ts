@@ -153,7 +153,7 @@ export function overviewRows(a: Apartment) {
     ["건축 규모", p.scale],
     ["총 세대수", p.totalHouseholds],
     ["이번 공고 공급 세대수", !p.totalHouseholds && !p.saleHouseholds && a.totalSupply ? String(a.totalSupply) : ""],
-    ["일반분양 세대수", p.saleHouseholds],
+    [a.housingSupplyType === "privateRental" ? "공급 구성" : "일반분양 세대수", p.saleHouseholds],
     ["주차", p.parking],
     ["입주예정", p.moveInDate],
     ...overviewExtraFields.map(([k, label]) => [label, extra[k] || p[k]]),
