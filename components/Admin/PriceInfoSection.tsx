@@ -796,9 +796,7 @@ function UnitEditor({
               </p>
 
               <p className="mt-1 text-xs leading-5 text-zinc-400">
-                84A, 84B처럼
-                타입마다 가격이 다를
-                때만 추가하세요.
+                타입별 가격을 등록하고, 층 구간과 금액이 같으면 입력한 가격표를 다른 타입에 적용할 수 있어요.
               </p>
             </div>
 
@@ -939,6 +937,43 @@ function UnitEditor({
                         })}>
                         층별 분양가 추가
                       </button>
+                      {types.length > 1 && type.floorPrices?.length &&
+                        type.floorPrices.every(({ floor, price }) => floor.trim() && typeof price === "number" && price > 0) ? (
+                        <details className="rounded-xl border border-zinc-200 bg-white p-3">
+                          <summary className="cursor-pointer text-sm font-bold text-emerald-700">
+                            이 층별 가격표를 다른 타입에 적용
+                          </summary>
+                          <fieldset className="mt-3 space-y-2">
+                            <legend className="text-xs text-zinc-600">같은 층 구간과 공급금액을 쓰는 타입을 선택하세요.</legend>
+                            {types.map((target, targetIndex) => targetIndex !== typeIndex && target.typeName.trim() && (
+                              <label key={targetIndex} className="flex items-center gap-2 text-sm">
+                                <input type="checkbox" value={targetIndex} />
+                                {target.typeName}
+                                {target.floorPrices?.length ? " (기존 가격표 있음)" : ""}
+                              </label>
+                            ))}
+                            <button type="button" className="text-sm font-bold text-emerald-700"
+                              onClick={(event) => {
+                                const checked = Array.from(event.currentTarget.closest("fieldset")!
+                                  .querySelectorAll<HTMLInputElement>("input:checked"));
+                                if (!checked.length) return;
+                                const targets = new Set(checked.map(({ value }) => Number(value)));
+                                if (types.some((target, index) => targets.has(index) && target.floorPrices?.length) &&
+                                  !window.confirm("선택한 타입의 기존 층별 가격표를 교체할까요?")) return;
+                                onUpdate({
+                                  types: types.map((target, index) => targets.has(index)
+                                    ? { ...target, floorPrices: type.floorPrices?.map((row) => ({ ...row })) }
+                                    : target),
+                                });
+                                checked.forEach((input) => { input.checked = false; });
+                                const panel = event.currentTarget.closest("details");
+                                if (panel) panel.open = false;
+                              }}>
+                              선택한 타입에 적용
+                            </button>
+                          </fieldset>
+                        </details>
+                      ) : null}
                     </div>
                   </div>
                 )

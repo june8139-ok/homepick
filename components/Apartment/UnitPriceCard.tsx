@@ -1,6 +1,8 @@
+import { useId } from "react";
 import type {
   Apartment,
   UnitPrice,
+  UnitTypePrice,
 } from "../../types/apartment";
 
 type Props = {
@@ -158,7 +160,30 @@ function UnitTypeDetails({
   unit: UnitPrice;
   privateRental?: boolean;
 }) {
+  const accordionName = useId();
   const types = unit.types ?? [];
+  const groups = new Map<string | number, {
+    types: UnitTypePrice[];
+    rows: { floor: string; price: number }[];
+    priceText: string;
+  }>();
+
+  types.forEach((type, index) => {
+    const rows = privateRental ? [] : (type.floorPrices ?? []).flatMap(({ floor, price }) =>
+      floor.trim() && validPrice(price) ? [{ floor: floor.trim(), price }] : []
+    );
+    const amounts = rows.map(({ price }) => price);
+    const priceText = typePriceText(
+      type.minPrice ?? (amounts.length ? Math.min(...amounts) : null),
+      type.maxPrice ?? (amounts.length ? Math.max(...amounts) : null)
+    );
+    const key = rows.length
+      ? JSON.stringify([priceText, rows.map(({ floor, price }) => JSON.stringify([floor, price])).sort()])
+      : index;
+    const group = groups.get(key);
+    if (group) group.types.push(type);
+    else groups.set(key, { types: [type], rows, priceText });
+  });
 
   if (types.length === 0) {
     return null;
@@ -208,73 +233,51 @@ function UnitTypeDetails({
       </summary>
 
       <div className="divide-y divide-zinc-100 border-t border-zinc-100 bg-zinc-50/60">
-        {types.map((type, typeIndex) => (
-          <div
-            key={`${type.typeName}-${typeIndex}`}
-            className="
-              flex flex-col gap-2 px-3 py-3
-              transition hover:bg-white
-              sm:flex-row sm:flex-wrap sm:items-center
-              sm:justify-between sm:gap-3
-              sm:px-5 sm:py-4
-            "
-          >
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span
-                className="
-                  inline-flex min-w-12 items-center
-                  justify-center rounded-lg bg-white
-                  px-2 py-1.5 text-xs
-                  font-black text-zinc-800
-                  ring-1 ring-zinc-200
-                  sm:min-w-16 sm:rounded-xl
-                  sm:px-3 sm:py-2 sm:text-sm
-                "
-              >
-                {type.typeName}
-              </span>
-
-              {typeof type.households === "number" &&
-                type.households > 0 && (
-                  <span className="text-[9px] font-semibold text-zinc-400 sm:text-xs">
-                    {type.households.toLocaleString(
-                      "ko-KR"
+        {Array.from(groups.values(), ({ types: members, rows, priceText }, index) => {
+          const summary = (
+            <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <span className="flex flex-wrap items-center gap-2">
+                {members.map((type, memberIndex) => (
+                  <span key={memberIndex} className="inline-flex items-center gap-1.5 text-xs">
+                    <strong className="rounded-lg bg-white px-2 py-1 text-zinc-800 ring-1 ring-zinc-200">
+                      {type.typeName}
+                    </strong>
+                    {typeof type.households === "number" && type.households > 0 && (
+                      <span className="text-zinc-600">{type.households.toLocaleString("ko-KR")}세대</span>
                     )}
-                    세대
                   </span>
-                )}
-            </div>
+                ))}
+              </span>
+              <span className="break-keep text-sm font-bold text-zinc-900">{priceText}</span>
+            </span>
+          );
 
-            <div className="sm:text-right">
-              <p className="text-[11px] font-semibold text-zinc-400 sm:text-[10px]">
-                {validPrice(type.minPrice)
-                  ? privateRental
-                    ? "타입별 임대보증금"
-                    : "타입별 분양가"
-                  : privateRental
-                    ? "최고 임대보증금"
-                    : "청약홈 최고 공급가"}
-              </p>
+          if (!rows.length) {
+            return <div key={index} className="px-3 py-3 sm:px-5">{summary}</div>;
+          }
 
-              <p className="mt-0.5 break-keep text-sm font-black leading-6 text-zinc-900 sm:text-base sm:leading-5">
-                {typePriceText(
-                  type.minPrice,
-                  type.maxPrice
-                )}
-              </p>
-            </div>
-            {!privateRental && Boolean(type.floorPrices?.length) && (
-              <dl className="w-full divide-y divide-zinc-200 rounded-lg bg-white px-3 text-sm">
-                {type.floorPrices?.map((row, index) => validPrice(row.price) && (
-                  <div key={index} className="flex justify-between gap-3 py-2">
-                    <dt>{row.floor}</dt>
-                    <dd className="font-bold">{formatPrice(row.price)}</dd>
+          return (
+            <details key={index} name={accordionName} className="group/floors">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3 hover:bg-white focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-600 sm:px-5 [&::-webkit-details-marker]:hidden">
+                <span className="block min-w-0 flex-1">
+                  {summary}
+                  <span className="mt-1 block text-xs font-semibold text-emerald-700">
+                    {members.length > 1 ? "공통 층별 가격" : "층별 가격"}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-emerald-700 group-open/floors:rotate-180">⌄</span>
+              </summary>
+              <dl className="mx-3 mb-3 divide-y divide-zinc-200 rounded-lg bg-white px-3 text-sm sm:mx-5">
+                {rows.map(({ floor, price }, rowIndex) => (
+                  <div key={rowIndex} className="flex justify-between gap-3 py-2">
+                    <dt>{floor}</dt>
+                    <dd className="font-bold">{formatPrice(price)}</dd>
                   </div>
                 ))}
               </dl>
-            )}
-          </div>
-        ))}
+            </details>
+          );
+        })}
       </div>
     </details>
   );

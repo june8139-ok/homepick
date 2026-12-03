@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useId,
   useState,
 } from "react";
 
@@ -123,133 +124,73 @@ function getBalanceSupportLabel(
   ] ?? value ?? "확인 필요";
 }
 
-export default function ConditionHistory({
-  items = [],
-}: Props) {
-  const [
-    expanded,
-    setExpanded,
-  ] = useState(false);
+function dateKey(item: ApartmentConditionHistoryItem) {
+  if (item.dateType === "unknown") return 0;
+  const match = /^(\d{4})[-.](\d{1,2})(?:[-.](\d{1,2}))?$/.exec(item.date?.trim() ?? "");
+  if (!match) return 0;
+  const [, year, month, day = "0"] = match;
+  return Number(year) * 10000 + Number(month) * 100 + Number(day);
+}
 
-  if (items.length === 0) {
-    return null;
-  }
+export default function ConditionHistory({ items = [] }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const accordionName = useId();
+  if (!items.length) return null;
 
-  const visibleItems =
-    expanded
-      ? items
-      : items.slice(0, 2);
+  const sorted = items.map((item, index) => ({ item, index, date: dateKey(item) }))
+    .sort((a, b) => b.date - a.date || b.index - a.index);
+  const visible = expanded ? sorted : sorted.slice(0, 3);
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
-      <div className="space-y-4">
-        {visibleItems.map(
-          (item, index) => (
-            <article
-              key={`${item.date}-${item.title}-${index}`}
-              className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-bold text-zinc-500 sm:text-sm">
-                    {getDateLabel(
-                      item
-                    )}
-                  </p>
-
-                  <h3 className="mt-1 text-base font-extrabold text-[#132238] sm:text-lg">
-                    {item.title ||
-                      "조건 변경"}
-                  </h3>
-                </div>
-
-                <span className="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">
-                  조건 변경
-                </span>
-              </div>
-
+    <div>
+      <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200">
+        {visible.map(({ item, index, date }, position) => (
+          <details key={index} name={accordionName} className="group">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-600 sm:px-4 [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-xs font-semibold text-zinc-600">{getDateLabel(item)}</span>
+                {position === 0 && date > 0 && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">최신</span>
+                )}
+                <span className="break-keep text-sm font-bold text-[#132238]">{item.title || "조건 변경"}</span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-emerald-700 group-open:rotate-180">⌄</span>
+            </summary>
+            <div className="border-t border-zinc-100 bg-zinc-50 px-3 py-3 sm:px-4">
               {item.description && (
-                <p className="mt-3 whitespace-pre-line break-keep text-xs leading-6 text-zinc-600 sm:text-sm sm:leading-7">
-                  {item.description}
-                </p>
+                <p className="mb-3 whitespace-pre-line break-keep text-sm leading-6 text-zinc-700">{item.description}</p>
               )}
-
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                <Info
-                  title="계약금"
-                  value={getContractLabel(
-                    item.contractType
-                  )}
-                />
-
-                <Info
-                  title="중도금"
-                  value={getMiddlePaymentLabel(
-                    item.middlePaymentType
-                  )}
-                />
-
-                <Info
-                  title="발코니/옵션"
-                  value={getOptionLabel(
-                    item.optionBenefitType
-                  )}
-                />
-
-                <Info
-                  title="현금혜택"
-                  value={getCashBenefitLabel(
-                    item.cashBenefitType
-                  )}
-                />
-
-                <Info
-                  title="잔금지원"
-                  value={getBalanceSupportLabel(
-                    item.balanceSupport
-                  )}
-                />
-              </div>
-            </article>
-          )
-        )}
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+                <Info title="계약금" value={getContractLabel(item.contractType)} />
+                <Info title="중도금" value={getMiddlePaymentLabel(item.middlePaymentType)} />
+                <Info title="발코니/옵션" value={getOptionLabel(item.optionBenefitType)} />
+                <Info title="현금혜택" value={getCashBenefitLabel(item.cashBenefitType)} />
+                <Info title="잔금지원" value={getBalanceSupportLabel(item.balanceSupport)} />
+              </dl>
+            </div>
+          </details>
+        ))}
       </div>
 
-      {items.length > 2 && (
+      {items.length > 3 && (
         <button
           type="button"
-          onClick={() =>
-            setExpanded(
-              (value) => !value
-            )
-          }
-          className="mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-bold text-zinc-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-zinc-200 px-4 text-sm font-bold text-zinc-700 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
         >
-          {expanded
-            ? "변경 이력 접기"
-            : `전체 이력 ${items.length}개 보기`}
+          {expanded ? "이전 이력 접기" : `이전 이력 ${items.length - 3}개 더 보기`}
         </button>
       )}
-    </section>
+    </div>
   );
 }
 
-function Info({
-  title,
-  value,
-}: {
-  title: string;
-  value: string;
-}) {
+function Info({ title, value }: { title: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white p-3 text-xs sm:text-sm">
-      <p className="text-zinc-500">
-        {title}
-      </p>
-
-      <p className="mt-1 font-bold text-[#132238]">
-        {value}
-      </p>
+    <div className="text-xs sm:text-sm">
+      <dt className="text-zinc-600">{title}</dt>
+      <dd className="mt-0.5 font-bold text-[#132238]">{value}</dd>
     </div>
   );
 }
