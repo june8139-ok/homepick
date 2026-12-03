@@ -1,3 +1,4 @@
+import { supplyPriceTableUrl } from "../../../../../lib/supplyPriceTableUrl";
 import { normalizeDetailPages } from "../../../../../lib/apartmentPages";
 import { asRecord, updateFirstComeReview } from "../../../../../lib/firstComeReview";
 import {
@@ -475,6 +476,19 @@ function mergeApartmentData(
   ) {
     mergedData.priceInfo =
       incomingPriceInfo;
+  }
+
+  const incomingPriceFields = toRecord(incomingPriceInfo);
+  const existingPriceFields = toRecord(existingPriceInfo);
+  if ("supplyPriceTableUrl" in incomingPriceFields || "supplyPriceTableUrl" in existingPriceFields) {
+    mergedData.priceInfo = {
+      ...toRecord(mergedData.priceInfo),
+      supplyPriceTableUrl: supplyPriceTableUrl(
+        "supplyPriceTableUrl" in incomingPriceFields
+          ? incomingPriceFields.supplyPriceTableUrl
+          : existingPriceFields.supplyPriceTableUrl
+      ),
+    };
   }
 
   /**

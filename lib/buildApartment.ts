@@ -1,3 +1,4 @@
+import { supplyPriceTableUrl } from "./supplyPriceTableUrl";
 import {
   calculateScore,
   type EvaluationInput,
@@ -255,6 +256,8 @@ function normalizePriceInfo(
     minimumPrice,
 
     maximumPrice,
+
+    supplyPriceTableUrl: supplyPriceTableUrl(priceInfo.supplyPriceTableUrl),
 
     averagePricePerPyeong:
       isValidPrice(

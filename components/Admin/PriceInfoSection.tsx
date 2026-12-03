@@ -408,6 +408,13 @@ export default function PriceInfoSection() {
             }
           />
 
+          <TextInput
+            label="동·층별 공급금액표 URL (선택)"
+            value={priceInfo.supplyPriceTableUrl ?? ""}
+            placeholder="https://… 공고 PDF 또는 가격표 주소"
+            onChange={(value) => setPriceInfo({ ...priceInfo, supplyPriceTableUrl: value })}
+          />
+
           <label className="block">
             <p className="mb-2 text-sm font-extrabold text-[#132238]">
               가격 기준 메모

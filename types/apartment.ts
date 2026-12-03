@@ -72,6 +72,7 @@ export type ApartmentPriceInfo = {
   minimumPrice?: number | null;
   maximumPrice?: number | null;
   averagePricePerPyeong?: number | null;
+  supplyPriceTableUrl?: string | null;
   units: UnitPrice[];
   updatedAt?: string | null;
   note?: string | null;

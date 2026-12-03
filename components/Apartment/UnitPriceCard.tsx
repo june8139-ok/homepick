@@ -1,3 +1,4 @@
+import { supplyPriceTableUrl } from "../../lib/supplyPriceTableUrl";
 import { useId } from "react";
 import type {
   Apartment,
@@ -382,6 +383,18 @@ export default function UnitPriceCard({
   const info = apartment.priceInfo;
   const units = info?.units ?? [];
   const average = info?.averagePricePerPyeong;
+  const tableUrl = supplyPriceTableUrl(info?.supplyPriceTableUrl);
+  const tableLink = tableUrl && (
+    <a
+      href={tableUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-emerald-200 px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:px-4"
+    >
+      <span>동·층별 공급금액표 보러가기</span>
+      <span className="shrink-0 text-xs">새 탭 ↗</span>
+    </a>
+  );
 
   const hasStructuredPrice =
     units.length > 0 ||
@@ -411,6 +424,8 @@ export default function UnitPriceCard({
               "가격 확인 중"}
           </p>
         </div>
+
+        {tableLink && <div className="mt-3">{tableLink}</div>}
 
         <p className="mt-3 text-[10px] leading-5 text-zinc-400 sm:mt-4 sm:text-xs">
           {privateRental
@@ -476,6 +491,8 @@ export default function UnitPriceCard({
               </p>
             </div>
           )}
+
+        {tableLink}
 
         <div className="min-w-0 rounded-xl bg-blue-50 p-3 sm:rounded-2xl sm:p-4">
           <p className="text-[10px] font-semibold text-blue-700 sm:text-xs">
