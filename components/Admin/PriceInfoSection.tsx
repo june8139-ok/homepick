@@ -1,6 +1,7 @@
 
 import type {
   ApartmentPriceInfo,
+  FloorPrice,
   UnitPrice,
   UnitTypePrice,
 } from "../../types/apartment";
@@ -922,28 +923,10 @@ function UnitEditor({
                       </button>
                     </div>
                     <div className="mt-3 space-y-2">
-                      {(type.floorPrices ?? []).map((row, index, rows) => (
-                        <div key={index} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                          <TextInput label="층 또는 층 구간" value={row.floor} placeholder="예: 3~5층"
-                            onChange={(floor) => onUpdateType(typeIndex, {
-                              floorPrices: rows.map((item, i) => i === index ? { ...item, floor } : item),
-                            })} />
-                          <NumberInput label="공급금액" value={row.price} placeholder="예: 51000" suffix="만원"
-                            onChange={(price) => onUpdateType(typeIndex, {
-                              floorPrices: rows.map((item, i) => i === index ? { ...item, price } : item),
-                            })} />
-                          <button type="button" className="h-12 px-2 text-sm text-rose-700"
-                            onClick={() => onUpdateType(typeIndex, { floorPrices: rows.filter((_, i) => i !== index) })}>
-                            삭제
-                          </button>
-                        </div>
-                      ))}
-                      <button type="button" className="text-sm font-bold text-emerald-700"
-                        onClick={() => onUpdateType(typeIndex, {
-                          floorPrices: [...(type.floorPrices ?? []), { floor: "", price: null }],
-                        })}>
-                        층별 분양가 추가
-                      </button>
+                      <FloorPriceInputs
+                        rows={type.floorPrices ?? []}
+                        onChange={(floorPrices) => onUpdateType(typeIndex, { floorPrices })}
+                      />
                       {types.length > 1 && type.floorPrices?.length &&
                         type.floorPrices.every(({ floor, price }) => floor.trim() && typeof price === "number" && price > 0) ? (
                         <details className="rounded-xl border border-zinc-200 bg-white p-3">
@@ -981,6 +964,32 @@ function UnitEditor({
                           </fieldset>
                         </details>
                       ) : null}
+                      <details className="rounded-xl border border-zinc-200 bg-white p-3">
+                        <summary className="cursor-pointer text-sm font-bold text-emerald-700">
+                          동·호 라인별 가격표{type.floorPriceGroups?.length ? ` ${type.floorPriceGroups.length}개` : ""}
+                        </summary>
+                        <p className="mt-2 text-xs text-zinc-600">라인별 표를 등록하면 상세 화면에 라인별 가격을 보여줍니다.</p>
+                        {(type.floorPriceGroups ?? []).map((group, groupIndex, groups) => (
+                          <details key={groupIndex} className="mt-3 rounded-lg border border-zinc-200 p-3">
+                            <summary className="cursor-pointer text-sm font-bold">{group.line || "새 동·호 라인"}</summary>
+                            <div className="mt-3 space-y-3">
+                              <TextInput label="적용 동·호 라인" value={group.line} placeholder="예: 201동 2·3호 / 204동 3·4호"
+                                onChange={(line) => onUpdateType(typeIndex, {
+                                  floorPriceGroups: groups.map((entry, index) => index === groupIndex ? { ...entry, line } : entry),
+                                })} />
+                              <FloorPriceInputs rows={group.rows} onChange={(rows) => onUpdateType(typeIndex, {
+                                floorPriceGroups: groups.map((entry, index) => index === groupIndex ? { ...entry, rows } : entry),
+                              })} />
+                              <button type="button" className="text-sm text-rose-700" onClick={() => onUpdateType(typeIndex, {
+                                floorPriceGroups: groups.filter((_, index) => index !== groupIndex),
+                              })}>라인 가격표 삭제</button>
+                            </div>
+                          </details>
+                        ))}
+                        <button type="button" className="mt-3 text-sm font-bold text-emerald-700" onClick={() => onUpdateType(typeIndex, {
+                          floorPriceGroups: [...(type.floorPriceGroups ?? []), { line: "", rows: [{ floor: "", price: null }] }],
+                        })}>+ 동·호 라인 가격표 추가</button>
+                      </details>
                     </div>
                   </div>
                 )
@@ -990,6 +999,25 @@ function UnitEditor({
         </div>
       </div>
     </article>
+  );
+}
+
+function FloorPriceInputs({ rows, onChange }: { rows: FloorPrice[]; onChange: (rows: FloorPrice[]) => void }) {
+  return (
+    <div className="space-y-2">
+      {rows.map((row, index) => (
+        <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
+          <TextInput label="층 또는 층 구간" value={row.floor} placeholder="예: 3~5층"
+            onChange={(floor) => onChange(rows.map((item, i) => i === index ? { ...item, floor } : item))} />
+          <NumberInput label="공급금액" value={row.price} placeholder="예: 51000" suffix="만원"
+            onChange={(price) => onChange(rows.map((item, i) => i === index ? { ...item, price } : item))} />
+          <button type="button" className="h-12 px-2 text-sm text-rose-700"
+            onClick={() => onChange(rows.filter((_, i) => i !== index))}>삭제</button>
+        </div>
+      ))}
+      <button type="button" className="text-sm font-bold text-emerald-700"
+        onClick={() => onChange([...rows, { floor: "", price: null }])}>층별 분양가 추가</button>
+    </div>
   );
 }
 

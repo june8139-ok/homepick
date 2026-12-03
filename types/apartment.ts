@@ -49,8 +49,11 @@ export type UnitPriceSource =
   | "manual"
   | "mixed";
 
+export type FloorPrice = { floor: string; price: number | null };
+
 export type UnitTypePrice = {
-  floorPrices?: { floor: string; price: number | null }[];
+  floorPrices?: FloorPrice[];
+  floorPriceGroups?: { line: string; rows: FloorPrice[] }[];
   typeName: string;
   minPrice?: number | null;
   maxPrice?: number | null;

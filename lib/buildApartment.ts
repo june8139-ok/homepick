@@ -189,6 +189,14 @@ function normalizePriceInfo(
                 ?.map(({ floor, price }) => ({ floor: floor.trim(), price }))
                 .filter(({ floor, price }) => floor && isValidPrice(price)),
 
+              floorPriceGroups: type.floorPriceGroups
+                ?.map(({ line, rows }) => ({
+                  line: line.trim(),
+                  rows: rows.map(({ floor, price }) => ({ floor: floor.trim(), price }))
+                    .filter(({ floor, price }) => floor && isValidPrice(price)),
+                }))
+                .filter(({ line, rows }) => line && rows.length > 0),
+
               minPrice:
                 isValidPrice(
                   type.minPrice

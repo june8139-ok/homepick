@@ -992,6 +992,7 @@ function mergePriceInfo(
             return {
               ...type,
               floorPrices: oldType?.floorPrices,
+              floorPriceGroups: oldType?.floorPriceGroups,
 
               minPrice:
                 preserveManualMinimums
@@ -1003,7 +1004,10 @@ function mergePriceInfo(
           }),
           ...(Array.isArray(oldUnit?.types) ? oldUnit.types.filter(isRecord).filter((type) => {
             const key = canonicalTypeName(type.typeName);
-            return key && Array.isArray(type.floorPrices) && type.floorPrices.length > 0 &&
+            return key && (
+              (Array.isArray(type.floorPrices) && type.floorPrices.length > 0) ||
+              (Array.isArray(type.floorPriceGroups) && type.floorPriceGroups.length > 0)
+            ) &&
               !unit.types.some((syncedType) => canonicalTypeName(syncedType.typeName) === key);
           }) : []),
         ],

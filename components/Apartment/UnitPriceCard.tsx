@@ -1,9 +1,11 @@
+import FloorPriceTable from "./FloorPriceTable";
 import { supplyPriceTableUrl } from "../../lib/supplyPriceTableUrl";
 import { useId } from "react";
 import type {
   Apartment,
   UnitPrice,
   UnitTypePrice,
+  FloorPrice,
 } from "../../types/apartment";
 
 type Props = {
@@ -167,23 +169,29 @@ function UnitTypeDetails({
     types: UnitTypePrice[];
     rows: { floor: string; price: number }[];
     priceText: string;
+    lines: { line: string; rows: { floor: string; price: number }[] }[];
   }>();
 
   types.forEach((type, index) => {
-    const rows = privateRental ? [] : (type.floorPrices ?? []).flatMap(({ floor, price }) =>
+    const validRows = (prices: FloorPrice[] = []) => prices.flatMap(({ floor, price }) =>
       floor.trim() && validPrice(price) ? [{ floor: floor.trim(), price }] : []
     );
-    const amounts = rows.map(({ price }) => price);
+    const rows = privateRental ? [] : validRows(type.floorPrices);
+    const lines = privateRental ? [] : (type.floorPriceGroups ?? []).flatMap(({ line, rows }) => {
+      const prices = validRows(rows);
+      return line.trim() && prices.length ? [{ line: line.trim(), rows: prices }] : [];
+    });
+    const amounts = (lines.length ? lines.flatMap(({ rows }) => rows) : rows).map(({ price }) => price);
     const priceText = typePriceText(
       type.minPrice ?? (amounts.length ? Math.min(...amounts) : null),
       type.maxPrice ?? (amounts.length ? Math.max(...amounts) : null)
     );
-    const key = rows.length
+    const key = !lines.length && rows.length
       ? JSON.stringify([priceText, rows.map(({ floor, price }) => JSON.stringify([floor, price])).sort()])
       : index;
     const group = groups.get(key);
     if (group) group.types.push(type);
-    else groups.set(key, { types: [type], rows, priceText });
+    else groups.set(key, { types: [type], rows, lines, priceText });
   });
 
   if (types.length === 0) {
@@ -234,7 +242,7 @@ function UnitTypeDetails({
       </summary>
 
       <div className="divide-y divide-zinc-100 border-t border-zinc-100 bg-zinc-50/60">
-        {Array.from(groups.values(), ({ types: members, rows, priceText }, index) => {
+        {Array.from(groups.values(), ({ types: members, rows, lines, priceText }, index) => {
           const summary = (
             <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <span className="flex flex-wrap items-center gap-2">
@@ -253,7 +261,7 @@ function UnitTypeDetails({
             </span>
           );
 
-          if (!rows.length) {
+          if (!rows.length && !lines.length) {
             return <div key={index} className="px-3 py-3 sm:px-5">{summary}</div>;
           }
 
@@ -268,14 +276,10 @@ function UnitTypeDetails({
                 </span>
                 <span aria-hidden="true" className="shrink-0 text-emerald-700 group-open/floors:rotate-180">⌄</span>
               </summary>
-              <dl className="mx-3 mb-3 divide-y divide-zinc-200 rounded-lg bg-white px-3 text-sm sm:mx-5">
-                {rows.map(({ floor, price }, rowIndex) => (
-                  <div key={rowIndex} className="flex justify-between gap-3 py-2">
-                    <dt>{floor}</dt>
-                    <dd className="font-bold">{formatPrice(price)}</dd>
-                  </div>
-                ))}
-              </dl>
+              <FloorPriceTable tables={(lines.length ? lines : [{ line: "", rows }]).map((table) => ({
+                line: table.line,
+                rows: table.rows.map(({ floor, price }) => ({ floor, price: formatPrice(price) })),
+              }))} />
             </details>
           );
         })}
