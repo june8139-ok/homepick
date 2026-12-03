@@ -61,14 +61,14 @@ export default function PropertyHero({
         return [{ item, date }];
       }).sort((left, right) => left.date.localeCompare(right.date))
     : [];
-  const update = datedUpdates.find(({ date }) => date >= today) ?? datedUpdates.at(-1);
+  const update = datedUpdates.find(({ date }) => date > today) ?? datedUpdates.at(-1);
   const updateLink = update && (
     <Link
       href={`${detailHref(a.slug, "pricing")}#${conditionHistoryId}`}
       className="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-emerald-900/10 bg-emerald-50/60 px-3 py-2 text-sm text-emerald-950 hover:bg-emerald-50"
     >
       <span className="shrink-0 text-xs font-semibold">
-        {update.date >= today ? "예정" : update.item.dateType === "changed" ? "최근 변경" : "최근 소식"}
+        {update.date > today ? "예정" : update.item.dateType === "changed" ? "최근 변경" : "최근 소식"}
       </span>
       <time className="shrink-0 text-xs tabular-nums" dateTime={update.date}>
         {update.date.slice(5).replace("-", ".")}
