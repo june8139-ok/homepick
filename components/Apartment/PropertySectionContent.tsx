@@ -11,7 +11,10 @@ import {
 } from "../../lib/apartmentPages";
 import PropertyPlanBrowser from "./PropertyPlanBrowser";
 import PropertyConditionSummary from "./PropertyConditionSummary";
+import PropertyPricingDetails from "./PropertyRentalPricing";
 import PriceConditionCard from "./PriceConditionCard";
+import { getListingStage } from "../../lib/listingStage";
+import { isApplyHomeUnverified } from "../../lib/apartmentDisplay";
 import ConditionHistory from "./ConditionHistory";
 
 export function SectionPictures({
@@ -149,13 +152,20 @@ export default function PropertySectionContent({
               아닙니다.
             </p>
           )}
-          <PropertyConditionSummary apartment={a} />
-          <PriceConditionCard apartment={a} />
-          {a.contractDetails && (
-            <section className="property-prose">
-              <h2>계약조건 상세 안내</h2>
-              <p>{a.contractDetails}</p>
-            </section>
+          {(a.housingSupplyType === "privateRental" ||
+            (getListingStage(a) === "firstCome" && !isApplyHomeUnverified(a))) ? (
+            <PropertyPricingDetails apartment={a} />
+          ) : (
+            <>
+              <PropertyConditionSummary apartment={a} />
+              <PriceConditionCard apartment={a} />
+              {a.contractDetails && (
+                <section className="property-prose">
+                  <h2>계약조건 상세 안내</h2>
+                  <p>{a.contractDetails}</p>
+                </section>
+              )}
+            </>
           )}
           <SectionPictures
             images={sectionImages(a, section)}
