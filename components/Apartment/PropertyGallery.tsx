@@ -20,7 +20,7 @@ export default function PropertyGallery({
         priority
         quality={90}
         sizes="(max-width: 768px) 100vw, (min-width: 1024px) min(100vw, 1240px), 800px"
-        className="object-cover lg:object-contain"
+        className="object-cover lg:object-scale-down"
       />
       <a
         href={images[active]}

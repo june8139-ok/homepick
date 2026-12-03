@@ -56,9 +56,9 @@ export function SectionPictures({
 
 function Facts({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="property-facts grid gap-x-8 md:grid-cols-2">
+    <dl className="property-overview-facts">
       {rows.map(([k, v]) => (
-        <div key={k} className={k === "사업지 위치" ? "md:col-span-2" : undefined}>
+        <div key={k}>
           <dt>{k}</dt>
           <dd>{v}</dd>
         </div>
@@ -126,15 +126,20 @@ export default function PropertySectionContent({
 }) {
   const content = a.detailPages?.[section] || {};
   const history = getApartmentConditionHistory(a);
+  const overviewImages = section === "overview" ? sectionImages(a, section) : [];
 
   return (
     <>
       {section === "overview" && (
         <>
+          <SectionPictures
+            images={overviewImages.slice(0, 1)}
+            label={`${a.name} 사업개요 자료`}
+          />
           <Facts rows={overviewRows(a)} />
           <SectionPictures
-            images={sectionImages(a, section)}
-            label={`${a.name} 사업개요 자료`}
+            images={overviewImages.slice(1)}
+            label={`${a.name} 추가 사업개요 자료`}
           />
         </>
       )}
