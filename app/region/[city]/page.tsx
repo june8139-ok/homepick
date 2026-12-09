@@ -19,12 +19,13 @@ import {
 } from "../../../lib/subscriptionVisibility";
 import {
   getListingStage,
-  isCompletedListing,
+  isPublicListing,
 } from "../../../lib/listingStage";
 import {
   isApartmentInRegion,
   normalizeRegionRoute,
 } from "../../../lib/regionUtils";
+import PropertyCompareDialog from "../../../components/Apartment/PropertyCompareDialog";
 import type {
   Apartment,
 } from "../../../types/apartment";
@@ -446,34 +447,17 @@ const getRegionData =
     const allRegionApartments = normalizedCity
       ? apartments.filter((apartment) =>
           Boolean(apartment.slug) &&
+          isPublicListing(apartment) &&
           isApartmentInRegion(apartment, normalizedCity)
         )
       : [];
     const referenceDate = new Date();
-    const regionApartments =
-      normalizedCity
-        ? apartments
-            .filter(
-              (apartment) =>
-                Boolean(
-                  apartment.slug
-                ) &&
-                !isCompletedListing(
-                  apartment
-                ) &&
-                (!isSubscriptionApartment(apartment) ||
-                  isVisibleHomeSubscription(apartment, referenceDate)) &&
-                isApartmentInRegion(
-                  apartment,
-                  normalizedCity
-                )
-            )
-            .sort(
-              (a, b) =>
-                getListingPriority(b) -
-                getListingPriority(a)
-            )
-        : [];
+    const regionApartments = allRegionApartments
+      .filter((apartment) =>
+        !isSubscriptionApartment(apartment) ||
+        isVisibleHomeSubscription(apartment, referenceDate)
+      )
+      .sort((a, b) => getListingPriority(b) - getListingPriority(a));
     return {
       cityKey:
         normalizedCity,
@@ -721,14 +705,11 @@ function ApartmentCard({
           </div>
         </div>
         <div className="mt-3 grid grid-cols-[0.8fr_1.2fr] gap-1.5">
-          <Link
-            href={`/compare?left=${encodeURIComponent(
-              apartment.slug
-            )}`}
+          <PropertyCompareDialog
+            base={{ slug: apartment.slug, name: apartment.name, cityName: apartment.cityName, districtName: apartment.districtName }}
+            label="비교"
             className="inline-flex min-h-9 items-center justify-center rounded-lg border border-zinc-200 bg-white px-2 text-[10px] font-bold text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 sm:text-xs"
-          >
-            비교
-          </Link>
+          />
           <Link
             href={`/apartments/${apartment.slug}`}
             className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#132238] px-2 text-[10px] font-bold text-white transition hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 sm:text-xs"

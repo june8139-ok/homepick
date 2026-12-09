@@ -1,11 +1,34 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import { getCompareCandidates } from "./getCompareCandidates";
+import ComparePicker from "./ComparePicker";
+import type { Apartment } from "../../types/apartment";
 
-export default function PropertyCompareDialog({ children }: { children: ReactNode }) {
+export default function PropertyCompareDialog({ base, className = "cursor-pointer", label = "비교하기 +" }: {
+  base: Pick<Apartment, "slug" | "name" | "cityName" | "districtName">;
+  className?: string;
+  label?: string;
+}) {
   const [open, setOpen] = useState(false);
+  const [candidates, setCandidates] = useState<Awaited<ReturnType<typeof getCompareCandidates>>>();
+  const [failed, setFailed] = useState(false);
+  const loading = useRef(false);
+
+  async function loadCandidates() {
+    if (loading.current || candidates) return;
+    loading.current = true;
+    setFailed(false);
+    try {
+      setCandidates(await getCompareCandidates(base));
+    } catch {
+      setFailed(true);
+    } finally {
+      loading.current = false;
+    }
+  }
+
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -24,11 +47,10 @@ export default function PropertyCompareDialog({ children }: { children: ReactNod
   }, [open]);
 
   return (
-    <div className="property-quick-links items-center">
-      <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} className="cursor-pointer" onClick={() => setOpen(true)}>
-        비교하기 +
+    <>
+      <button ref={trigger} type="button" aria-haspopup="dialog" aria-expanded={open} className={className} onClick={() => { setOpen(true); void loadCandidates(); }}>
+        {label}
       </button>
-      <Link href="/favorites">관심단지 보기 ♡</Link>
       {open && createPortal(
         <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/20 px-4 pt-12 sm:pt-24"
           onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
@@ -58,11 +80,20 @@ export default function PropertyCompareDialog({ children }: { children: ReactNod
                 닫기
               </button>
             </div>
-            {children}
+            {candidates ? (
+              <ComparePicker base={base} candidates={candidates} />
+            ) : failed ? (
+              <div className="px-2 py-3 text-sm" role="status">
+                비교할 단지를 불러오지 못했어요.
+                <button type="button" className="ml-2 underline" onClick={() => { void loadCandidates(); }}>다시 시도</button>
+              </div>
+            ) : (
+              <p className="px-2 py-3 text-sm" role="status">비교할 단지를 불러오는 중이에요.</p>
+            )}
           </div>
         </div>,
         document.body
       )}
-    </div>
+    </>
   );
 }

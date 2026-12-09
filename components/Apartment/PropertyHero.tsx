@@ -1,6 +1,4 @@
-import { Suspense } from "react";
 import PropertyCompareDialog from "./PropertyCompareDialog";
-import ApartmentCompareOptions from "./ApartmentCompareOptions";
 import { conditionHistoryId, getApartmentConditionHistory } from "../../lib/apartmentConditionHistory";
 import { canAcceptApartmentInquiry } from "../../lib/apartmentInquiryPolicy";
 import Image from "next/image";
@@ -139,11 +137,10 @@ export default function PropertyHero({
           </dl>
         </div>
         {updateLink}
-        <PropertyCompareDialog key={a.slug}>
-          <Suspense fallback={<p className="px-2 py-3 text-sm">비교할 단지를 불러오는 중이에요.</p>}>
-            <ApartmentCompareOptions base={a} />
-          </Suspense>
-        </PropertyCompareDialog>
+        <div className="property-quick-links items-center">
+          <PropertyCompareDialog key={a.slug} base={{ slug: a.slug, name: a.name, cityName: a.cityName, districtName: a.districtName }} />
+          <Link href="/favorites">관심단지 보기 ♡</Link>
+        </div>
         <div className="property-hero-footer">
           <ApartmentDataTrust apartment={a} />
           {first && canAcceptApartmentInquiry(a) && (
