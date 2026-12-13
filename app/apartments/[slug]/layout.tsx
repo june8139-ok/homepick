@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getApartment } from "../../../lib/getApartment";
 import { getDetailPageSections } from "../../../lib/apartmentPages";
 import { canAcceptApartmentInquiry } from "../../../lib/apartmentInquiryPolicy";
-import { isCompletedListing } from "../../../lib/listingStage";
+import { isCompletedListing, isSubscriptionListing } from "../../../lib/listingStage";
 import PropertyNav from "../../../components/Apartment/PropertyNav";
 export default async function PropertyLayout({
   children,
@@ -22,6 +22,7 @@ export default async function PropertyLayout({
           name={a.name}
           region={a.cityName || a.region}
           sections={getDetailPageSections(a)}
+          showTabs={!isSubscriptionListing(a)}
           showPhone={canAcceptApartmentInquiry(a)}
         />
       )}

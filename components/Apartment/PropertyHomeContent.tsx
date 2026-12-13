@@ -47,7 +47,7 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
         <SubscriptionDetail
           apartment={a}
           overview={sections.includes("overview") && (
-            <section id="overview" className="scroll-mt-32">
+            <section id="overview" className="mt-8 scroll-mt-32 border-t border-zinc-200 pt-6">
               <h2 className={styles.heading}>{a.name} 사업개요</h2>
               <PropertySectionContent a={a} section="overview" />
             </section>

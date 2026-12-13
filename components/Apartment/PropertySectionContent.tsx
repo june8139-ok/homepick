@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { Apartment } from "../../types/apartment";
 import {
   overviewRows,
+  paymentRows,
   locationRows,
   sectionImages,
   validImage,
@@ -12,6 +13,7 @@ import {
 import PropertyPlanBrowser from "./PropertyPlanBrowser";
 import PropertyConditionSummary from "./PropertyConditionSummary";
 import PropertyPricingDetails from "./PropertyRentalPricing";
+import UnitPriceCard from "./UnitPriceCard";
 import PriceConditionCard from "./PriceConditionCard";
 import { getListingStage } from "../../lib/listingStage";
 import { isApplyHomeUnverified } from "../../lib/apartmentDisplay";
@@ -125,6 +127,7 @@ export default function PropertySectionContent({
   section: DetailSection;
 }) {
   const content = a.detailPages?.[section] || {};
+  const subscription = getListingStage(a) === "subscription";
   const history = getApartmentConditionHistory(a);
   const overviewImages = section === "overview" ? sectionImages(a, section) : [];
 
@@ -157,7 +160,19 @@ export default function PropertySectionContent({
               아닙니다.
             </p>
           )}
-          {(a.housingSupplyType === "privateRental" ||
+          {subscription ? (
+            <>
+              <UnitPriceCard apartment={a} />
+              {paymentRows(a).length > 0 ? (
+                <Facts rows={paymentRows(a)} />
+              ) : a.condition && (
+                <p className="property-section-lead">{a.condition}</p>
+              )}
+              {a.contractDetails && (
+                <p className="property-section-lead whitespace-pre-line">{a.contractDetails}</p>
+              )}
+            </>
+          ) : (a.housingSupplyType === "privateRental" ||
             (getListingStage(a) === "firstCome" && !isApplyHomeUnverified(a))) ? (
             <PropertyPricingDetails apartment={a} />
           ) : (

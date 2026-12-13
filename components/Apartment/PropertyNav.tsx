@@ -14,12 +14,14 @@ export default function PropertyNav({
   region,
   sections,
   showPhone,
+  showTabs = true,
 }: {
   slug: string;
   name: string;
   region: string;
   sections: DetailSection[];
   showPhone: boolean;
+  showTabs?: boolean;
 }) {
   const pathname = usePathname();
   const home = detailHref(slug);
@@ -47,7 +49,7 @@ export default function PropertyNav({
           <FavoriteButton slug={slug} apartmentName={name} />
         </div>
       </div>
-      <nav aria-label="단지 상세 메뉴">
+      {showTabs && <nav aria-label="단지 상세 메뉴">
         <Link
           href={home}
           aria-current={
@@ -65,7 +67,7 @@ export default function PropertyNav({
             {sectionLabels[key]}
           </Link>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }
