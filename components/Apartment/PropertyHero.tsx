@@ -85,7 +85,7 @@ export default function PropertyHero({
     ? `공고 공급 ${noticeSupply.toLocaleString("ko-KR")}세대`
     : "";
   const subscriptionSummary = supplyText
-    ? `공식 모집공고 기준 ${noticeSupply.toLocaleString("ko-KR")}세대를 공급합니다. 청약 일정과 주택형별 공급 물량은 아래에서 확인할 수 있습니다.`
+    ? `${a.name}의 이번 모집공고 공급 규모는 ${noticeSupply.toLocaleString("ko-KR")}세대입니다. 청약 일정과 주택형별 공급 물량은 아래에서 확인할 수 있습니다.`
     : "";
   const intro = a.jibnunSummary?.trim() || (subscription ? subscriptionSummary : "");
   const priceLabel = rental ? "임대보증금" : subscription ? representativePrice.label : "분양가";
