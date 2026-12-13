@@ -1,6 +1,9 @@
 import { HOME_OG_IMAGE } from "../../lib/ogMetadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { permanentRedirect } from "next/navigation";
+import { detailHref } from "../../lib/apartmentPages";
+import { getApartment } from "../../lib/getApartment";
 
 import CompareClient from "./CompareClient";
 import ApartmentCompareOptions from "../../components/Apartment/ApartmentCompareOptions";
@@ -95,9 +98,11 @@ function CompareLoading() {
 
 type CompareParams = Record<string, string | string[] | undefined>;
 
-async function CompareResults({ searchParams }: { searchParams: Promise<CompareParams> }) {
-  const params = await searchParams;
-  const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
+function first(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+async function CompareResults({ params }: { params: CompareParams }) {
   const ids = first(params.ids)?.split(",").map((slug) => slug.trim()).filter(Boolean) ?? [];
   const legacy = [first(params.left), first(params.right)].filter((slug): slug is string => Boolean(slug));
   const slugs = [...new Set(ids.length ? ids : legacy)].slice(0, 2);
@@ -125,10 +130,17 @@ async function CompareResults({ searchParams }: { searchParams: Promise<CompareP
   );
 }
 
-export default function ComparePage({ searchParams }: { searchParams: Promise<CompareParams> }) {
+export default async function ComparePage({ searchParams }: { searchParams: Promise<CompareParams> }) {
+  const params = await searchParams;
+  const left = first(params.left);
+  if (left && !first(params.right) && !first(params.ids)) {
+    const apartment = await getApartment(left);
+    if (apartment) permanentRedirect(detailHref(apartment.slug));
+    permanentRedirect("/compare");
+  }
   return (
     <Suspense fallback={<CompareLoading />}>
-      <CompareResults searchParams={searchParams} />
+      <CompareResults params={params} />
     </Suspense>
   );
 }
