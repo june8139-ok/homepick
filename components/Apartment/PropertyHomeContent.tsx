@@ -44,10 +44,18 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
   if (stage === "subscription") {
     return (
       <>
-        <SubscriptionDetail apartment={a} />
-        {sections.map((section) => (
+        <SubscriptionDetail
+          apartment={a}
+          overview={sections.includes("overview") && (
+            <section id="overview" className="scroll-mt-32">
+              <h2 className={styles.heading}>{a.name} 사업개요</h2>
+              <PropertySectionContent a={a} section="overview" />
+            </section>
+          )}
+        />
+        {sections.filter((section) => section !== "overview").map((section) => (
           <section key={section} id={section} className={`${styles.panel} scroll-mt-32`}>
-            <h2 className={styles.heading}>{a.name} {sectionLabels[section]}</h2>
+            <h2 className={styles.heading}>{a.name} {section === "pricing" ? "계약조건·분양가" : sectionLabels[section]}</h2>
             <PropertySectionContent a={a} section={section} />
           </section>
         ))}

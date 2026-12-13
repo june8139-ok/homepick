@@ -11,6 +11,8 @@ const subscriptionStatuses = [
   "청약중",
   "당첨자발표",
   "계약중",
+  "계약 예정",
+  "계약예정",
   "청약마감",
 ] as const;
 

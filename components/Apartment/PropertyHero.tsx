@@ -78,6 +78,17 @@ export default function PropertyHero({
     </Link>
   );
   const typedPrices = rental ? [] : getHousingRepresentativePrices(a);
+  const noticeSupply = Number(a.totalSupply ?? a.applyHome?.TOT_SUPLY_HSHLDCO);
+  const supplyText = Number.isFinite(noticeSupply) && noticeSupply > 0
+    ? `공고 공급 ${noticeSupply.toLocaleString("ko-KR")}세대`
+    : "";
+  const moveIn = getMoveInText(a);
+  const subscriptionSummary = [
+    a.region ? `${a.name}의 공급 위치는 ${a.region}입니다.` : `${a.name} 청약 공고 정보를 정리했습니다.`,
+    supplyText && `${supplyText}입니다.`,
+    /\d/u.test(price) && `${rental ? "임대보증금" : "분양가"}는 ${price}입니다.`,
+    moveIn && `입주 정보는 ${moveIn}입니다.`,
+  ].filter(Boolean).join(" ");
   const facts = [
     ...(typedPrices.length
       ? typedPrices.map(({ label, text }) => [label, text])
@@ -85,6 +96,7 @@ export default function PropertyHero({
     ["계약조건", a.condition],
     ["입주예정", getMoveInText(a)],
     ["규모", a.projectInfo?.totalHouseholds || a.projectInfo?.scale],
+    ...(stage === "subscription" ? [["공고 공급", supplyText.replace("공고 공급 ", "")]] : []),
   ];
   return (
     <section className="property-hero">
@@ -112,7 +124,14 @@ export default function PropertyHero({
             </p>
             <h1>{a.name}</h1>
             <p className="property-address">{a.region}</p>
-            {a.jibnunSummary && (
+            {stage === "subscription" ? (
+              <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
+                <h2 className="text-sm font-bold text-emerald-900">집눈 한눈정리</h2>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-700">
+                  {a.jibnunSummary?.trim() || subscriptionSummary}
+                </p>
+              </div>
+            ) : a.jibnunSummary && (
               <p className="property-intro">
                 {a.jibnunSummary.slice(0, 240)}
                 {a.jibnunSummary.length > 240 ? "…" : ""}

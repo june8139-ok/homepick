@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { isPublicSale } from "../../lib/apartmentInquiryPolicy";
 import type { Apartment } from "../../types/apartment";
 import { formatSubscriptionDate } from "../../lib/subscriptionVisibility";
@@ -36,9 +37,10 @@ function amount(value: number | null) {
 }
 
 /** 청약 원문만 사용합니다. 현재 선착순 가격·계약조건으로 과거 기록을 덮지 않습니다. */
-export default function SubscriptionDetail({ apartment: a, archived = false }: {
+export default function SubscriptionDetail({ apartment: a, archived = false, overview }: {
   apartment: Apartment;
   archived?: boolean;
+  overview?: ReactNode;
 }) {
   const raw = a.applyHome || {};
   const schedule = a.subscription;
@@ -82,7 +84,7 @@ export default function SubscriptionDetail({ apartment: a, archived = false }: {
     ["조정대상지역", "MDAT_TRGET_AREA_SECD"],
     ["공공주택지구", "PUBLIC_HOUSE_EARTH_AT"],
   ].filter(([, key]) => text(raw, key) === "Y");
-  if (!schedules.length && !Object.keys(raw).length && !models.length && !notice && (!publicSale || archived)) return null;
+  if (!overview && !schedules.length && !Object.keys(raw).length && !models.length && !notice && (!publicSale || archived)) return null;
 
   const content = (
     <>
@@ -96,8 +98,13 @@ export default function SubscriptionDetail({ apartment: a, archived = false }: {
       {schedules.length > 0 && (
         <div id={archived ? undefined : "schedule"}>
           <h3 className={styles.subheading}>{archived ? "공고 당시 청약 일정" : "청약 주요 일정"}</h3>
-          <dl className={styles.facts}>
-            {schedules.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          <dl className={archived ? styles.facts : "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"}>
+            {schedules.map(([label, value]) => (
+              <div key={label} className={archived ? undefined : "min-w-0 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-3"}>
+                <dt className={archived ? undefined : "text-xs font-semibold text-emerald-800"}>{label}</dt>
+                <dd className={archived ? undefined : "mt-1 break-keep text-sm font-bold tabular-nums"}>{value}</dd>
+              </div>
+            ))}
           </dl>
           {regional.length > 0 && (
             <details className={styles.subdetails}>
@@ -109,6 +116,7 @@ export default function SubscriptionDetail({ apartment: a, archived = false }: {
           )}
         </div>
       )}
+      {overview}
       {facts.length > 0 && (
         <div>
           <h3 className={styles.subheading}>모집공고 기본정보</h3>
@@ -120,7 +128,7 @@ export default function SubscriptionDetail({ apartment: a, archived = false }: {
       {flags.length > 0 && <p className={styles.note}>공고 기준: {flags.map(([label]) => label).join(" · ")}</p>}
       {models.length > 0 && (
         <div>
-          <h3 className={styles.subheading}>공고 당시 타입별 공급정보</h3>
+          <h3 className={styles.subheading}>{archived ? "공고 당시 타입별 공급정보" : "타입별 공급정보·분양가"}</h3>
           <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="타입별 공급정보 표">
             <table className={styles.supplyTable}>
               <caption className="sr-only">{a.name} 공고 당시 주택형별 공급정보</caption>
