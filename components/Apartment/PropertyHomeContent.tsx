@@ -11,6 +11,7 @@ import {
 } from "../../lib/apartmentPages";
 import Link from "next/link";
 import Image from "next/image";
+import PropertySectionContent from "./PropertySectionContent";
 import SubscriptionDetail from "./SubscriptionDetail";
 import { getListingStage } from "../../lib/listingStage";
 import PropertyConditionSummary from "./PropertyConditionSummary";
@@ -40,6 +41,29 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
   const stage = getListingStage(a);
   const canInquire = canAcceptApartmentInquiry(a);
   const sections = getDetailSections(a);
+  if (stage === "subscription") {
+    return (
+      <>
+        <SubscriptionDetail apartment={a} />
+        {sections.map((section) => (
+          <section key={section} id={section} className={`${styles.panel} scroll-mt-32`}>
+            <h2 className={styles.heading}>{a.name} {sectionLabels[section]}</h2>
+            <PropertySectionContent a={a} section={section} />
+          </section>
+        ))}
+        <ProjectGroupLinks apartment={a} />
+        {canInquire && (
+          <section id="inquiry" tabIndex={-1} className="property-home-inquiry">
+            <SubscriptionAlertForm
+              apartmentName={a.name}
+              apartmentSlug={a.slug}
+              leadType={a.leadType || "schedule"}
+            />
+          </section>
+        )}
+      </>
+    );
+  }
   const overview = sections.includes("overview")
     ? overviewRows(a).filter(([label]) => ["사업지 위치", "건축 규모", "총 세대수", "이번 공고 공급 세대수", "주차", "입주예정"].includes(label))
     : [];
@@ -69,7 +93,6 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
           다를 수 있습니다.
         </p>
       )}
-      {stage === "subscription" && <SubscriptionDetail apartment={a} />}
       {sections.includes("pricing") && (
         <>
           <PropertyConditionSummary apartment={a} compact />
@@ -135,7 +158,7 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
           </Link>
         </section>
       )}
-      {stage !== "subscription" && <SubscriptionDetail apartment={a} archived />}
+      <SubscriptionDetail apartment={a} archived />
       <ProjectGroupLinks apartment={a} />
       {!getDetailSections(a).length && (
         <p className="property-source">
@@ -157,21 +180,13 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
       )}
       {canInquire && (
         <section id="inquiry" tabIndex={-1} className="property-home-inquiry">
-          {stage === "subscription" ? (
-            <SubscriptionAlertForm
-              apartmentName={a.name}
-              apartmentSlug={a.slug}
-              leadType={a.leadType || "schedule"}
-            />
-          ) : (
-            <ReservationCard
+          <ReservationCard
               apartmentName={a.name}
               apartmentSlug={a.slug}
               floorPlanNames={[
                 ...new Set(a.images.floorPlans.map((p) => p.name)),
               ]}
-            />
-          )}
+          />
         </section>
       )}
     </>

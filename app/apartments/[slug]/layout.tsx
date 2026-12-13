@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getApartment } from "../../../lib/getApartment";
-import { getDetailSections } from "../../../lib/apartmentPages";
+import { getDetailPageSections } from "../../../lib/apartmentPages";
 import { canAcceptApartmentInquiry } from "../../../lib/apartmentInquiryPolicy";
 import { isCompletedListing } from "../../../lib/listingStage";
 import PropertyNav from "../../../components/Apartment/PropertyNav";
@@ -21,7 +21,7 @@ export default async function PropertyLayout({
           slug={a.slug}
           name={a.name}
           region={a.cityName || a.region}
-          sections={getDetailSections(a)}
+          sections={getDetailPageSections(a)}
           showPhone={canAcceptApartmentInquiry(a)}
         />
       )}

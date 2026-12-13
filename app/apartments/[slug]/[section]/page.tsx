@@ -3,11 +3,12 @@ import { canAcceptApartmentInquiry } from "../../../../lib/apartmentInquiryPolic
 import PropertySectionContent from "../../../../components/Apartment/PropertySectionContent";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { getApartment } from "../../../../lib/getApartment";
 import {
   isCompletedListing,
   getListingStage,
+  isSubscriptionListing,
 } from "../../../../lib/listingStage";
 import {
   detailHref,
@@ -31,6 +32,10 @@ async function resolve(params: Props["params"]) {
 
   if (!a || isCompletedListing(a) || !getDetailSections(a).includes(section)) {
     notFound();
+  }
+
+  if (isSubscriptionListing(a)) {
+    redirect(`${detailHref(a.slug)}#${section}`);
   }
 
   if (decodeURIComponent(slug) !== a.slug) {

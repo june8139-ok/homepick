@@ -1,5 +1,5 @@
 import type { Apartment } from "../types/apartment";
-import { isCompletedListing } from "./listingStage";
+import { isCompletedListing, isSubscriptionListing } from "./listingStage";
 export const detailSections = [
   "overview",
   "pricing",
@@ -225,6 +225,10 @@ export function getDetailSections(a: Apartment): DetailSection[] {
   return detailSections.filter(
     (k) => a.detailPages?.[k]?.mode !== "hidden" && hasSectionContent(a, k),
   );
+}
+/** Sections that have their own public URL at the current listing stage. */
+export function getDetailPageSections(a: Apartment): DetailSection[] {
+  return isSubscriptionListing(a) ? [] : getDetailSections(a);
 }
 export function detailDescription(a: Apartment, key: DetailSection) {
   const c = a.detailPages?.[key];

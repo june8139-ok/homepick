@@ -10,6 +10,7 @@ import { getListingStage } from "../../lib/listingStage";
 import {
   detailHref,
   getDetailSections,
+  getDetailPageSections,
   sectionLabels,
   sectionImages,
   validImage,
@@ -43,14 +44,14 @@ export default function PropertyHero({
       ].filter(([, value]) => value)
     : [];
   const condition = reviewed ? clean(a.condition) : "";
-  const sections = getDetailSections(a);
+  const sections = getDetailPageSections(a);
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Seoul",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
-  const datedUpdates = sections.includes("pricing")
+  const datedUpdates = getDetailSections(a).includes("pricing")
     ? getApartmentConditionHistory(a).flatMap((item) => {
         const date = item.date?.trim().replace(/[./]/g, "-");
         if (!item.title?.trim() || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
@@ -63,7 +64,7 @@ export default function PropertyHero({
   const update = datedUpdates.find(({ date }) => date > today) ?? datedUpdates.at(-1);
   const updateLink = update && (
     <Link
-      href={`${detailHref(a.slug, "pricing")}#${conditionHistoryId}`}
+      href={`${detailHref(a.slug, sections.includes("pricing") ? "pricing" : undefined)}#${conditionHistoryId}`}
       className="mt-3 flex min-w-0 items-center gap-2 rounded-lg border border-emerald-900/10 bg-emerald-50/60 px-3 py-2 text-sm text-emerald-950 hover:bg-emerald-50"
     >
       <span className="shrink-0 text-xs font-semibold">
