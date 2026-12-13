@@ -27,7 +27,9 @@ export default function PropertyHero({
   const stage = getListingStage(a);
   const first = stage === "firstCome";
 
-  const price = getListingCardPrice(a, first).text;
+  const representativePrice = getListingCardPrice(a, first);
+  const price = representativePrice.text;
+  const subscription = stage === "subscription";
   const rental = a.housingSupplyType === "privateRental";
   const priceParts = !rental
     ? price.match(/^(\d+(?:\.\d+)?\s*(?:㎡|m²|m2))\s*(.+)$/u)
@@ -83,18 +85,25 @@ export default function PropertyHero({
     ? `공고 공급 ${noticeSupply.toLocaleString("ko-KR")}세대`
     : "";
   const subscriptionSummary = supplyText
-    ? `${a.name}은 공식 모집공고 기준 ${noticeSupply.toLocaleString("ko-KR")}세대를 공급합니다. 청약 일정과 주택형별 공급 물량은 아래에서 확인할 수 있습니다.`
-    : a.region ? `${a.name}은 ${a.region}에 공급되는 단지입니다.` : "";
-  const intro = a.jibnunSummary?.trim() || (stage === "subscription" ? subscriptionSummary : "");
+    ? `공식 모집공고 기준 ${noticeSupply.toLocaleString("ko-KR")}세대를 공급합니다. 청약 일정과 주택형별 공급 물량은 아래에서 확인할 수 있습니다.`
+    : "";
+  const intro = a.jibnunSummary?.trim() || (subscription ? subscriptionSummary : "");
+  const priceLabel = rental ? "임대보증금" : subscription ? representativePrice.label : "분양가";
   const facts = [
     ...(typedPrices.length
       ? typedPrices.map(({ label, text }) => [label, text])
-      : [[rental ? "임대보증금" : "분양가", price]]),
+      : [[priceLabel, price]]),
     ["계약조건", a.condition],
     ["입주예정", getMoveInText(a)],
     ["규모", a.projectInfo?.totalHouseholds || a.projectInfo?.scale],
-    ...(stage === "subscription" ? [["공고 공급", supplyText.replace("공고 공급 ", "")]] : []),
-  ];
+    ...(subscription ? [["공고 공급", supplyText.replace("공고 공급 ", "")]] : []),
+  ].filter(([, value]) => Boolean(value));
+  const quickLinks = (
+    <div className={subscription ? "flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-emerald-900 [&_button]:min-h-11 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center" : "property-quick-links items-center"}>
+      <PropertyCompareDialog key={a.slug} base={{ slug: a.slug, name: a.name, cityName: a.cityName, districtName: a.districtName }} />
+      <Link href="/favorites">관심단지 보기 ♡</Link>
+    </div>
+  );
   return (
     <section className="property-hero">
       <div className="min-w-0">
@@ -107,9 +116,10 @@ export default function PropertyHero({
         />
       </div>
       <div className="property-hero-summary">
-        <div className="property-hero-overview">
-          <div className="min-w-0">
-            <p className="property-status">
+        <div className={subscription ? "space-y-5" : "property-hero-overview"}>
+          <div className={subscription ? "flex flex-wrap items-start justify-between gap-x-6 gap-y-2" : "min-w-0"}>
+            <div className="min-w-0">
+              <p className="property-status">
               {first
                 ? "선착순 분양"
                 : stage === "soldOut"
@@ -127,14 +137,14 @@ export default function PropertyHero({
                 {stage !== "subscription" && intro.length > 240 ? "…" : ""}
               </p>
             )}
+            </div>
+            {subscription && quickLinks}
           </div>
-          <dl className="property-summary-grid">
-            {facts
-              .filter(([, v]) => v)
-              .map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>
+          <dl className={subscription ? "flex flex-wrap overflow-hidden rounded-xl border border-emerald-950/10 bg-emerald-50/40" : "property-summary-grid"}>
+            {facts.map(([label, value]) => (
+                <div key={label} className={subscription ? "min-w-[8.5rem] flex-1 px-4 py-3 sm:px-5" : undefined}>
+                  <dt className={subscription ? "text-xs font-medium text-emerald-900" : undefined}>{label}</dt>
+                  <dd className={subscription ? "mt-1 break-keep text-sm font-semibold text-zinc-950" : undefined}>
                     {label === "분양가" && priceParts ? (
                       <span className={priceStyles.price}>
                         <span className={priceStyles.area}>{priceParts[1]}</span>{" "}
@@ -147,11 +157,8 @@ export default function PropertyHero({
           </dl>
         </div>
         {updateLink}
-        <div className="property-quick-links items-center">
-          <PropertyCompareDialog key={a.slug} base={{ slug: a.slug, name: a.name, cityName: a.cityName, districtName: a.districtName }} />
-          <Link href="/favorites">관심단지 보기 ♡</Link>
-        </div>
-        <div className="property-hero-footer">
+        {!subscription && quickLinks}
+        <div className={subscription ? "mt-4" : "property-hero-footer"}>
           <ApartmentDataTrust apartment={a} />
           {first && canAcceptApartmentInquiry(a) && (
             <InquiryActions apartmentSlug={a.slug} apartmentName={a.name} />
