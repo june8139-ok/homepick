@@ -5,6 +5,7 @@ import type { Apartment } from "../../types/apartment";
 import {
   overviewRows,
   paymentRows,
+  needsSubscriptionPriceCard,
   locationRows,
   sectionImages,
   validImage,
@@ -128,6 +129,8 @@ export default function PropertySectionContent({
 }) {
   const content = a.detailPages?.[section] || {};
   const subscription = getListingStage(a) === "subscription";
+  const showPriceCard = !subscription || needsSubscriptionPriceCard(a);
+  const payment = subscription ? paymentRows(a) : [];
   const history = getApartmentConditionHistory(a);
   const overviewImages = section === "overview" ? sectionImages(a, section) : [];
 
@@ -149,11 +152,11 @@ export default function PropertySectionContent({
 
       {section === "pricing" && (
         <>
-          <p className="property-section-lead">
+          {showPriceCard && <p className="property-section-lead">
             {a.housingSupplyType === "privateRental"
               ? "임대보증금·월세 및 임대조건을 확인하세요."
               : "등록된 평형별 가격과 현재 계약조건을 확인하세요."}
-          </p>
+          </p>}
           {a.listingStage === "soldOut" && (
             <p className="property-source">
               분양완료 단지의 보관 자료입니다. 아래 조건은 현재 모집 조건이
@@ -162,9 +165,9 @@ export default function PropertySectionContent({
           )}
           {subscription ? (
             <>
-              <UnitPriceCard apartment={a} />
-              {paymentRows(a).length > 0 ? (
-                <Facts rows={paymentRows(a)} />
+              {showPriceCard && <UnitPriceCard apartment={a} />}
+              {payment.length > 0 ? (
+                <Facts rows={payment} />
               ) : a.condition && (
                 <p className="property-section-lead">{a.condition}</p>
               )}

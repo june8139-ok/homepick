@@ -2,6 +2,7 @@ import { canAcceptApartmentInquiry } from "../../lib/apartmentInquiryPolicy";
 import type { Apartment } from "../../types/apartment";
 import {
   getDetailSections,
+  needsSubscriptionPriceCard,
   detailHref,
   sectionLabels,
   overviewRows,
@@ -55,7 +56,7 @@ export default function PropertyHomeContent({ a }: { a: Apartment }) {
         />
         {sections.filter((section) => section !== "overview").map((section) => (
           <section key={section} id={section} className={`${styles.panel} scroll-mt-32`}>
-            <h2 className={styles.heading}>{a.name} {section === "pricing" ? "계약조건·분양가" : sectionLabels[section]}</h2>
+            <h2 className={styles.heading}>{a.name} {section === "pricing" && !needsSubscriptionPriceCard(a) ? "계약조건" : sectionLabels[section]}</h2>
             <PropertySectionContent a={a} section={section} />
           </section>
         ))}

@@ -171,6 +171,18 @@ export function locationRows(a: Apartment) {
     ["확인사항", p.cautions],
   ].filter(([, v]) => !!v?.trim()) as [string, string][];
 }
+/** Keep a separate price card only when it adds information to the notice table. */
+export function needsSubscriptionPriceCard(a: Apartment): boolean {
+  if (a.housingSupplyType === "privateRental" || a.priceInfo?.supplyPriceTableUrl?.trim()) {
+    return true;
+  }
+  const models = (a.applyHomeModels ?? []).filter((row) => String(row.HOUSE_TY ?? "").trim());
+  return models.length === 0 || models.some((row) => {
+    const value = String(row.LTTOT_TOP_AMOUNT ?? "").trim();
+    return !/^\d+(?:\.\d+)?$/u.test(value) || Number(value) <= 0;
+  });
+}
+
 export function paymentRows(a: Apartment) {
   const p = a.detailPages?.pricing?.fields || {};
   return paymentFields
